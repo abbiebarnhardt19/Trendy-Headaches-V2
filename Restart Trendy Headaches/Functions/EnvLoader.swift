@@ -32,7 +32,7 @@ final class EnvLoader {
         for candidate in candidates {
             if let path = Bundle.main.path(forResource: candidate.name, ofType: candidate.ext) {
                 foundPath = path
-                print("📄 Found env file at: \(path)")
+
                 break
             }
         }
@@ -63,7 +63,6 @@ final class EnvLoader {
             }
         }
 
-        print("✅ Loaded \(values.count) env variable(s): \(values.keys.joined(separator: ", "))")
     }
 
     /// Get an env value, returning nil if missing.

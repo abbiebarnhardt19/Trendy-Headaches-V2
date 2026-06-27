@@ -18,7 +18,7 @@ final class SupabaseManager {
         }
         
         self.client = SupabaseClient(supabaseURL: url, supabaseKey: key)
-        print("✅ SupabaseManager initialized")
+
     }
 
     // MARK: - Authentication
@@ -29,42 +29,34 @@ final class SupabaseManager {
             email: email,
             password: password
         )
-        print("✅ Logged in as: \(session.user.email ?? "unknown")")
+
         return true
     }
 
     /// Create a new account with email + password.
     /// Throws if the email is already registered.
     func signUp(email: String, password: String) async throws -> Bool {
+        let redirectURL = URL(string: "trendyheadaches://login-callback")!
+
         let response = try await client.auth.signUp(
             email: email,
-            password: password
+            password: password,
+            redirectTo: redirectURL
         )
-        
-        // Supabase returns a user with empty identities array
-        // when the email already exists (anti-enumeration behavior)
-        if response.user.identities?.isEmpty == true {
-            throw NSError(
-                domain: "SupabaseManager",
-                code: 409,
-                userInfo: [NSLocalizedDescriptionKey: "An account with this email already exists. Try signing in instead."]
-            )
-        }
-        
-        print("✅ Signed up: \(response.user.email ?? "unknown")")
-        return true
+
+        return response.user != nil
     }
 
     /// Send a password reset email. User resets via the Supabase-hosted page.
     func sendPasswordReset(email: String) async throws {
         try await client.auth.resetPasswordForEmail(email)
-        print("📧 Password reset email sent to: \(email)")
+
     }
 
     /// Sign out the currently logged-in user.
     func signOut() async throws {
         try await client.auth.signOut()
-        print("👋 Signed out")
+
     }
 
     /// Returns the current user, if signed in.
@@ -75,5 +67,23 @@ final class SupabaseManager {
     /// Returns true if a user is currently signed in.
     var isSignedIn: Bool {
         return client.auth.currentUser != nil
+    }
+    
+    // Add this method inside your SupabaseManager class
+    func resetPassword(email: String) async throws {
+        try await client.auth.resetPasswordForEmail(
+            email,
+            redirectTo: URL(string: "trendyheadaches://reset-password")
+            // Replace "trendyheadaches" with your app's URL scheme
+        )
+    }
+    
+    func handleResetPasswordLink(url: URL) async throws {
+        try await client.auth.session(from: url)
+        // User is now temporarily authenticated and can update their password
+    }
+    
+    func updatePassword(newPassword: String) async throws {
+        try await client.auth.update(user: UserAttributes(password: newPassword))
     }
 }
