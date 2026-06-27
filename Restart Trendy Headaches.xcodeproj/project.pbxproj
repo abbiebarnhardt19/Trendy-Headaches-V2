@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		36FF9D202FEF4706009F1FE7 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 36FF9D1F2FEF4706009F1FE7 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		36FF9CE52FEE18E3009F1FE7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				36FF9D202FEF4706009F1FE7 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 				36FF9CD92FEE18E2009F1FE7 /* Restart Trendy Headaches */,
 				36FF9CE72FEE18E3009F1FE7 /* Restart Trendy HeadachesTests */,
 				36FF9CF12FEE18E3009F1FE7 /* Restart Trendy HeadachesUITests */,
+				36FF9D1E2FEF46FA009F1FE7 /* Frameworks */,
 				36FF9CD82FEE18E2009F1FE7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +96,13 @@
 				36FF9CEE2FEE18E3009F1FE7 /* Restart Trendy HeadachesUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		36FF9D1E2FEF46FA009F1FE7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +125,7 @@
 			);
 			name = "Restart Trendy Headaches";
 			packageProductDependencies = (
+				36FF9D1F2FEF4706009F1FE7 /* Supabase */,
 			);
 			productName = "Restart Trendy Headaches";
 			productReference = 36FF9CD72FEE18E2009F1FE7 /* Restart Trendy Headaches.app */;
@@ -195,6 +209,9 @@
 			);
 			mainGroup = 36FF9CCE2FEE18E2009F1FE7;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				36FF9D1A2FEF4535009F1FE7 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 36FF9CD82FEE18E2009F1FE7 /* Products */;
 			projectDirPath = "";
@@ -578,6 +595,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		36FF9D1A2FEF4535009F1FE7 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		36FF9D1F2FEF4706009F1FE7 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 36FF9D1A2FEF4535009F1FE7 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 36FF9CCF2FEE18E2009F1FE7 /* Project object */;
 }
