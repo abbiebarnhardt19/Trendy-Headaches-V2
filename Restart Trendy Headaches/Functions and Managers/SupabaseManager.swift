@@ -86,4 +86,24 @@ final class SupabaseManager {
     func updatePassword(newPassword: String) async throws {
         try await client.auth.update(user: UserAttributes(password: newPassword))
     }
+    
+    /// Handles email confirmation links using the PKCE flow (code exchange)
+    func handleEmailConfirmationLink(url: URL) async throws {
+
+        
+        // Extract the 'code' query parameter
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let code = components.queryItems?.first(where: { $0.name == "code" })?.value else {
+            throw NSError(
+                domain: "SupabaseManager",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "No code parameter found in URL"]
+            )
+        }
+        
+        
+        // Exchange the code for a session
+        try await client.auth.exchangeCodeForSession(authCode: code)
+        
+    }
 }

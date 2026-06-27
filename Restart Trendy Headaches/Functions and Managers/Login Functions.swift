@@ -29,6 +29,7 @@ struct LoginFunctions {
                 password: password
             )
             if success {
+                
                 return .success
             } else {
                 return .failure("Login failed. Please try again.")

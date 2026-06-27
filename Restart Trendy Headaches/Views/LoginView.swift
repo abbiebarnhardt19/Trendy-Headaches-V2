@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LoginView: View {
+    @EnvironmentObject var appState: AppState  // NEW
     @State private var email: String = ""
     @State private var password: String = ""
     @State private var isLoading: Bool = false
@@ -75,14 +76,6 @@ struct LoginView: View {
 
                 Spacer()
             }
-
-            // Hidden navigation to LogView on success
-            NavigationLink(
-                destination: Text("Log View"), // Replace with LogView()
-                isActive: $navigateToLog,
-                label: { EmptyView() }
-            )
-            .hidden()
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -98,7 +91,8 @@ struct LoginView: View {
 
         switch result {
         case .success:
-            navigateToLog = true
+            // View layer flips the AppState flag
+            appState.isLoggedIn = true
         case .failure(let message):
             errorMessage = message
         }
