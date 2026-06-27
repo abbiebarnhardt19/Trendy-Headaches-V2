@@ -19,7 +19,6 @@ struct OnboardingThemeView: View {
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
-        GridItem(.flexible()),
         GridItem(.flexible())
     ]
     
@@ -44,7 +43,7 @@ struct OnboardingThemeView: View {
                 .fill(selectedTheme.waveLight.opacity(0.85))
                 .ignoresSafeArea()
             
-            VStack(spacing: 24) {
+            VStack(spacing: 12) {
                 Spacer()
                 
                 AppTitleText(text: "Choose Your\nTheme")
@@ -129,15 +128,20 @@ struct ThemeSwatchButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
+                // The main color circle (using the theme's background color)
                 Circle()
-                    .fill(theme.swatch)
-                    .frame(width: 60, height: 60)
+                    .fill(theme.background)
+                    .frame(width: 80, height: 80)
+                    // The constant cream border
+                    .overlay(
+                        Circle()
+                            .stroke(AppColors.cream.opacity(0.8), lineWidth: 2)
+                    )
                 
+                // Selection indicator
                 if isSelected {
-                    Circle()
-                        .stroke(AppColors.cream, lineWidth: 3)
-                        .frame(width: 68, height: 68)
                     
+                    // Checkmark
                     Image(systemName: "checkmark")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(AppColors.cream)
@@ -146,4 +150,11 @@ struct ThemeSwatchButton: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+
+#Preview {
+    OnboardingThemeView()
+        .environmentObject(AppState())
+        .environmentObject(ThemeManager())
 }

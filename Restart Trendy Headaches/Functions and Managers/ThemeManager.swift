@@ -9,72 +9,84 @@ import SwiftUI
 import Combine
 import Supabase
 
+
+extension Color {
+    /// Initialize a Color from a hex string like "#1A2B3C" or "1A2B3C"
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        
+        let r, g, b, a: UInt64
+        switch hex.count {
+        case 3: // RGB (12-bit) e.g. "F0A"
+            (r, g, b, a) = ((int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17, 255)
+        case 6: // RGB (24-bit) e.g. "FF00AA"
+            (r, g, b, a) = (int >> 16, int >> 8 & 0xFF, int & 0xFF, 255)
+        case 8: // ARGB (32-bit) e.g. "FFFF00AA" with alpha
+            (r, g, b, a) = (int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF, int >> 24)
+        default:
+            (r, g, b, a) = (0, 0, 0, 255) // Fallback: black
+        }
+        
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+}
+
 // MARK: - Available Themes
 enum AppTheme: String, CaseIterable, Identifiable {
-    case green, pink, blue, red, purple, orange, yellow, black
+    case red, green, blue, purple, pink, black
     
     var id: String { rawValue }
     
     var displayName: String {
         rawValue.capitalized
     }
+
     
     // Background color (dark base)
     var background: Color {
         switch self {
-        case .green:  return Color(red: 0.05, green: 0.13, blue: 0.06)
-        case .pink:   return Color(red: 0.18, green: 0.06, blue: 0.10)
-        case .blue:   return Color(red: 0.05, green: 0.10, blue: 0.18)
-        case .red:    return Color(red: 0.18, green: 0.05, blue: 0.05)
-        case .purple: return Color(red: 0.12, green: 0.06, blue: 0.18)
-        case .orange: return Color(red: 0.18, green: 0.10, blue: 0.04)
-        case .yellow: return Color(red: 0.16, green: 0.13, blue: 0.04)
-        case .black:  return Color(red: 0.05, green: 0.05, blue: 0.05)
+        case .red:    return Color(hex: "#370107")
+        case .green:  return Color(hex: "#0D2110")
+        case .blue:   return Color(hex: "#0D1A2E")
+        case .purple: return Color(hex: "#1F0F2E")
+        case .pink:   return Color(hex: "#2E0F1A")
+        case .black:  return Color(hex: "#0D0D0D")
         }
     }
     
     // Wave dark color
     var waveDark: Color {
         switch self {
-        case .green:  return Color(red: 0.25, green: 0.38, blue: 0.24)
-        case .pink:   return Color(red: 0.50, green: 0.22, blue: 0.32)
-        case .blue:   return Color(red: 0.20, green: 0.30, blue: 0.50)
-        case .red:    return Color(red: 0.55, green: 0.22, blue: 0.22)
-        case .purple: return Color(red: 0.35, green: 0.22, blue: 0.50)
-        case .orange: return Color(red: 0.55, green: 0.30, blue: 0.15)
-        case .yellow: return Color(red: 0.50, green: 0.42, blue: 0.18)
-        case .black:  return Color(red: 0.20, green: 0.20, blue: 0.20)
+        case .red:    return Color(hex: "8e0103")
+        case .green:  return Color(hex: "#40613D")
+        case .blue:   return Color(hex: "#334D80")
+        case .purple: return Color(hex: "#593880")
+        case .pink:   return Color(hex: "#803852")
+        case .black:  return Color(hex: "#333333")
         }
     }
     
     // Wave light color
     var waveLight: Color {
         switch self {
-        case .green:  return Color(red: 0.38, green: 0.52, blue: 0.34)
-        case .pink:   return Color(red: 0.72, green: 0.40, blue: 0.55)
-        case .blue:   return Color(red: 0.35, green: 0.50, blue: 0.72)
-        case .red:    return Color(red: 0.75, green: 0.38, blue: 0.38)
-        case .purple: return Color(red: 0.55, green: 0.38, blue: 0.72)
-        case .orange: return Color(red: 0.78, green: 0.48, blue: 0.25)
-        case .yellow: return Color(red: 0.72, green: 0.62, blue: 0.30)
-        case .black:  return Color(red: 0.40, green: 0.40, blue: 0.40)
-        }
-    }
-    
-    // Swatch color for theme picker (vivid representative color)
-    var swatch: Color {
-        switch self {
-        case .green:  return Color(red: 0.30, green: 0.60, blue: 0.30)
-        case .pink:   return Color(red: 0.95, green: 0.55, blue: 0.70)
-        case .blue:   return Color(red: 0.40, green: 0.60, blue: 0.95)
-        case .red:    return Color(red: 0.85, green: 0.30, blue: 0.30)
-        case .purple: return Color(red: 0.65, green: 0.40, blue: 0.85)
-        case .orange: return Color(red: 0.95, green: 0.55, blue: 0.25)
-        case .yellow: return Color(red: 0.95, green: 0.82, blue: 0.30)
-        case .black:  return Color(red: 0.15, green: 0.15, blue: 0.15)
+        case .red:    return Color(hex: "#8b2828")
+        case .green:  return Color(hex: "#618557")
+        case .blue:   return Color(hex: "#5980B8")
+        case .purple: return Color(hex: "#8C61B8")
+        case .pink:   return Color(hex: "#B8668C")
+        case .black:  return Color(hex: "#666666")
         }
     }
 }
+    
 
 // MARK: - Theme Manager
 @MainActor
