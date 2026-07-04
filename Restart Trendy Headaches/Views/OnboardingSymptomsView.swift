@@ -15,7 +15,7 @@ struct OnboardingSymptomsView: View {
     @State private var newSymptom: String = ""
     @State private var isLoading: Bool = false
     @State private var errorMessage: String? = nil
-    @State private var navigateToMain: Bool = false
+    @State private var navigateToImport: Bool = false
     
     var body: some View {
         ZStack {
@@ -128,9 +128,10 @@ struct OnboardingSymptomsView: View {
             }
             
             // Hidden navigation to main app
+            // Replace navigation destination in OnboardingSymptomsView
             NavigationLink(
-                destination: Text("Log View (replace with LogView())"), // Replace with LogView()
-                isActive: $navigateToMain,
+                destination: OnboardingImportView(),
+                isActive: $navigateToImport,
                 label: { EmptyView() }
             )
             .hidden()
@@ -166,10 +167,10 @@ struct OnboardingSymptomsView: View {
         case .success:
             // Dismiss the entire onboarding cover and go to main app
             // (For now, dismiss the cover; later we'll route to LogView)
-            appState.needsOnboarding = false
-            appState.showPostConfirmationOnboarding = false  // Dismisses the cover
-            appState.isLoggedIn = true
-            navigateToMain = true
+//            appState.needsOnboarding = false
+//            appState.showPostConfirmationOnboarding = false  // Dismisses the cover
+//            appState.isLoggedIn = true
+            navigateToImport = true
         case .failure(let message):
             errorMessage = "Couldn't save symptoms: \(message)"
         }
