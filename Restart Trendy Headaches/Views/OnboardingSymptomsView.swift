@@ -15,7 +15,7 @@ struct OnboardingSymptomsView: View {
     @State private var newSymptom: String = ""
     @State private var isLoading: Bool = false
     @State private var errorMessage: String? = nil
-    @State private var navigateToImport: Bool = false
+    @State private var navigateToMedications: Bool = false
     
     var body: some View {
         ZStack {
@@ -117,7 +117,7 @@ struct OnboardingSymptomsView: View {
                     }
                     
                     StyledLoadingButton(
-                        title: symptoms.isEmpty ? "Skip" : "Finish",
+                        title: symptoms.isEmpty ? "Skip" : "Next",
                         isLoading: isLoading,
                         isDisabled: false
                     ) {
@@ -131,11 +131,15 @@ struct OnboardingSymptomsView: View {
                 // Hidden navigation to main app
                 // Replace navigation destination in OnboardingSymptomsView
                 NavigationLink(
-                    destination: OnboardingImportView(),
-                    isActive: $navigateToImport,
+                    destination: OnboardingMedicationsView(),
+                    isActive: $navigateToMedications,
                     label: { EmptyView() }
                 )
                 .hidden()
+            }
+            .contentShape(Rectangle())      // 👈 ADD THIS
+            .onTapGesture {                  // 👈 ADD THIS
+                hideKeyboard()
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -168,7 +172,7 @@ struct OnboardingSymptomsView: View {
         switch result {
         case .success:
 
-            navigateToImport = true
+            navigateToMedications = true
         case .failure(let message):
             errorMessage = "Couldn't save symptoms: \(message)"
         }
@@ -180,4 +184,3 @@ struct OnboardingSymptomsView: View {
         .environmentObject(AppState())
         .environmentObject(ThemeManager())
 }
-
