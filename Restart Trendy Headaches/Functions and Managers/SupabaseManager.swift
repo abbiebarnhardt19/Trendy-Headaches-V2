@@ -106,4 +106,14 @@ final class SupabaseManager {
         try await client.auth.exchangeCodeForSession(authCode: code)
         
     }
+    
+    // In SupabaseManager.swift
+    func hasActiveSession() async -> Bool {
+        do {
+            _ = try await client.auth.session
+            return true
+        } catch {
+            return false
+        }
+    }
 }

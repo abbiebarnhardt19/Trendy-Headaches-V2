@@ -9,7 +9,7 @@ struct ContentView: View {
             if appState.isLoggedIn {
                 // User finished onboarding OR logged in → show main app
                 NavigationStack {
-                    LogView()
+                    MainTabView()
                 }
             } else if appState.showPostConfirmationOnboarding {
                 NavigationStack {
@@ -21,6 +21,15 @@ struct ContentView: View {
                 }
             } else {
                 landingPage
+            }
+        }
+        .task {
+            // 👇 On app launch, if user has an active session, load their theme
+            if await SupabaseManager.shared.hasActiveSession() {
+                if let savedTheme = await OnboardingFunctions.loadUserTheme() {
+                    themeManager.setTheme(savedTheme)
+                }
+                appState.isLoggedIn = true
             }
         }
     }

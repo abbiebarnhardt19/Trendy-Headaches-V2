@@ -8,26 +8,28 @@ struct LoginView: View {
     @State private var errorMessage: String? = nil
     @State private var navigateToLog: Bool = false
     @State private var navigationPath = NavigationPath()
+    
+    @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
         ZStack {
-            AppColors.background.ignoresSafeArea()
+            themeManager.currentTheme.background.ignoresSafeArea()
 
             // --- WAVES ---
             SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.3, isTop: true)
-                .fill(AppColors.waveDark.opacity(0.75))
+                .fill(themeManager.currentTheme.waveDark.opacity(0.75))
                 .ignoresSafeArea()
 
             SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.8, isTop: true)
-                .fill(AppColors.waveLight.opacity(0.85))
+                .fill(themeManager.currentTheme.waveLight.opacity(0.85))
                 .ignoresSafeArea()
 
             SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.6, isTop: false)
-                .fill(AppColors.waveDark.opacity(0.75))
+                .fill(themeManager.currentTheme.waveDark.opacity(0.75))
                 .ignoresSafeArea()
 
             SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.1, isTop: false)
-                .fill(AppColors.waveLight.opacity(0.85))
+                .fill(themeManager.currentTheme.waveLight.opacity(0.85))
                 .ignoresSafeArea()
 
             // --- FORM ---
@@ -55,6 +57,7 @@ struct LoginView: View {
                         .buttonStyle(.plain) 
                     }
                     .padding(.horizontal, 36)
+                    .padding(.top, 10)
                 }
 
                 if let errorMessage = errorMessage {
@@ -92,6 +95,11 @@ struct LoginView: View {
         switch result {
         case .success:
             // View layer flips the AppState flag
+            
+            if let savedTheme = await OnboardingFunctions.loadUserTheme() {
+                themeManager.setTheme(savedTheme)
+            }
+            
             appState.isLoggedIn = true
         case .failure(let message):
             errorMessage = message
@@ -102,5 +110,7 @@ struct LoginView: View {
 #Preview {
     NavigationStack {
         LoginView()
+            .environmentObject(AppState())
+            .environmentObject(ThemeManager())
     }
 }

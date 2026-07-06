@@ -220,4 +220,35 @@ struct OnboardingFunctions {
             return (0, 0, error.localizedDescription)
         }
     }
+    
+    @MainActor
+    static func loadUserTheme() async -> AppTheme? {
+        do {
+            guard let userId = SupabaseManager.shared.client.auth.currentUser?.id else {
+                return nil
+            }
+            
+            struct ThemeRow: Decodable {
+                let theme: String?
+            }
+            
+            let rows: [ThemeRow] = try await SupabaseManager.shared.client
+                .from("Users")
+                .select("theme")
+                .eq("id", value: userId.uuidString)
+                .execute()
+                .value
+            
+            guard let themeString = rows.first?.theme,
+                  let theme = AppTheme(rawValue: themeString) else {
+                return nil
+            }
+            
+            print("✅ Loaded user theme: \(themeString)")
+            return theme
+        } catch {
+            print("❌ Failed to load user theme: \(error)")
+            return nil
+        }
+    }
 }
