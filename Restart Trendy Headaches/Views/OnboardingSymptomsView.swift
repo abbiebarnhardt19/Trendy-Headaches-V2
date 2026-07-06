@@ -39,46 +39,46 @@ struct OnboardingSymptomsView: View {
                 .ignoresSafeArea()
             
             VStack(spacing: 20) {
-                Spacer().frame(height: 40)
-                
-                AppTitleText(text: "Your\nSymptoms")
-                
-                AppBodyText(text: "Add symptoms you regularly experience. You can always add more later.")
-                    .font(.system(size: 14))
-                    .opacity(0.8)
-                    .padding(.horizontal, 36)
-                
-                // Symptom input row
-                HStack(spacing: 8) {
-                    TextField("", text: $newSymptom, prompt: Text("e.g. Migraine").foregroundColor(AppColors.cream.opacity(0.4)))
-                        .foregroundColor(AppColors.cream)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(Color.white.opacity(0.08))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(AppColors.cream.opacity(0.25), lineWidth: 1)
-                                )
-                        )
-                        .onSubmit { addSymptom() }
+                Spacer().frame(height: 60)
+                ScrollView{
+                    AppTitleText(text: "Symptoms")
                     
-                    Button(action: addSymptom) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(AppColors.darkGreenText)
-                            .frame(width: 48, height: 48)
-                            .background(Circle().fill(AppColors.cream))
+                    AppBodyText(text: "Add symptoms you regularly experience. You can always add more later.")
+                        .font(.system(size: 14))
+                        .opacity(0.8)
+                        .padding(.horizontal, 36)
+                    
+                    // Symptom input row
+                    HStack(spacing: 8) {
+                        TextField("", text: $newSymptom, prompt: Text("e.g. Migraine").foregroundColor(AppColors.cream.opacity(0.4)))
+                            .foregroundColor(AppColors.cream)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(Color.white.opacity(0.08))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14)
+                                            .stroke(AppColors.cream.opacity(0.25), lineWidth: 1)
+                                    )
+                            )
+                            .onSubmit { addSymptom() }
+                        
+                        Button(action: addSymptom) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(AppColors.darkGreenText)
+                                .frame(width: 48, height: 48)
+                                .background(Circle().fill(AppColors.cream))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(newSymptom.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .opacity(newSymptom.trimmingCharacters(in: .whitespaces).isEmpty ? 0.5 : 1.0)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(newSymptom.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .opacity(newSymptom.trimmingCharacters(in: .whitespaces).isEmpty ? 0.5 : 1.0)
-                }
-                .padding(.horizontal, 36)
-                
-                // List of added symptoms
-                ScrollView {
+                    .padding(.horizontal, 36)
+                    .padding(.top, 20)
+                    
+                    // List of added symptoms
                     VStack(spacing: 8) {
                         ForEach(symptoms, id: \.self) { symptom in
                             HStack {
@@ -104,37 +104,39 @@ struct OnboardingSymptomsView: View {
                         }
                     }
                     .padding(.horizontal, 36)
+                    .padding(.top, 20)
+                    
+                    
+                    
+                    if let errorMessage = errorMessage {
+                        Text(errorMessage)
+                            .font(.system(size: 13))
+                            .foregroundColor(AppColors.errorRed)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 36)
+                    }
+                    
+                    StyledLoadingButton(
+                        title: symptoms.isEmpty ? "Skip" : "Finish",
+                        isLoading: isLoading,
+                        isDisabled: false
+                    ) {
+                        Task { await finishOnboarding() }
+                    }
+                    .padding(.top, 30)
+                    
+                    Spacer()
                 }
-                .frame(maxHeight: 200)
                 
-                if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .font(.system(size: 13))
-                        .foregroundColor(AppColors.errorRed)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 36)
-                }
-                
-                StyledLoadingButton(
-                    title: symptoms.isEmpty ? "Skip" : "Finish",
-                    isLoading: isLoading,
-                    isDisabled: false
-                ) {
-                    Task { await finishOnboarding() }
-                }
-                .padding(.top, 8)
-                
-                Spacer()
+                // Hidden navigation to main app
+                // Replace navigation destination in OnboardingSymptomsView
+                NavigationLink(
+                    destination: OnboardingImportView(),
+                    isActive: $navigateToImport,
+                    label: { EmptyView() }
+                )
+                .hidden()
             }
-            
-            // Hidden navigation to main app
-            // Replace navigation destination in OnboardingSymptomsView
-            NavigationLink(
-                destination: OnboardingImportView(),
-                isActive: $navigateToImport,
-                label: { EmptyView() }
-            )
-            .hidden()
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
@@ -165,14 +167,17 @@ struct OnboardingSymptomsView: View {
         
         switch result {
         case .success:
-            // Dismiss the entire onboarding cover and go to main app
-            // (For now, dismiss the cover; later we'll route to LogView)
-//            appState.needsOnboarding = false
-//            appState.showPostConfirmationOnboarding = false  // Dismisses the cover
-//            appState.isLoggedIn = true
+
             navigateToImport = true
         case .failure(let message):
             errorMessage = "Couldn't save symptoms: \(message)"
         }
     }
 }
+
+#Preview {
+    OnboardingSymptomsView()
+        .environmentObject(AppState())
+        .environmentObject(ThemeManager())
+}
+

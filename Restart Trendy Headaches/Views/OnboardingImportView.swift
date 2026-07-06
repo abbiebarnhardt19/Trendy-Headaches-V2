@@ -17,6 +17,10 @@ struct OnboardingImportView: View {
     @State private var isFinishing: Bool = false
     @State private var errorMessage: String? = nil
     
+    @FocusState private var isNumberFieldFocused: Bool
+    
+    var previewSymptoms: [SymptomRecord]? = nil
+    
     // Per-symptom import status
     @State private var importStatus: [Int: SymptomImportStatus] = [:]
     @State private var scaleInputs: [Int: String] = [:]   // symptomId → scale max text
@@ -46,77 +50,198 @@ struct OnboardingImportView: View {
                 .fill(themeManager.currentTheme.waveLight.opacity(0.85))
                 .ignoresSafeArea()
             
-            VStack(spacing: 20) {
-                Spacer().frame(height: 40)
-                
-                AppTitleText(text: "Import Your\nHistory")
-                
-                AppBodyText(text: "Optional: attach a file for each symptom to import past logs.")
-                    .font(.system(size: 14))
-                    .opacity(0.8)
-                    .padding(.horizontal, 36)
-                
-                if isLoadingSymptoms {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: AppColors.cream))
-                        .padding(.top, 40)
-                    Spacer()
-                } else if symptoms.isEmpty {
-                    Spacer()
-                    AppBodyText(text: "No symptoms found. Tap Finish to continue.")
-                        .opacity(0.7)
-                        .padding(.horizontal, 36)
-                    Spacer()
-                } else {
-                    // List of symptom import rows
-                    ScrollView {
-                        VStack(spacing: 10) {
-                            ForEach(symptoms) { symptom in
-                                SymptomImportRow(
-                                    symptom: symptom,
-                                    status: importStatus[symptom.symptom_id],
-                                    scaleMax: Binding(
-                                        get: { scaleInputs[symptom.symptom_id] ?? "10" },
-                                        set: { scaleInputs[symptom.symptom_id] = $0 }
-                                    ),
-                                    onChooseFile: {
-                                        activeSymptomId = symptom.symptom_id
-                                        showingFilePicker = true
-                                    },
-                                    onShowRejections: {
-                                        showingRejectionDetail = importStatus[symptom.symptom_id]
-                                    }
+            VStack(spacing: 0) { // Changed to 0 for precise control with spacers
+                Spacer().frame(height: 90)
+
+                // --- MAIN CONTENT AREA ---
+                Group {
+                    if isLoadingSymptoms {
+                        VStack {
+                            Spacer()
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: AppColors.cream))
+                            Spacer()
+                        }
+                    } else if symptoms.isEmpty {
+                        Spacer().frame(height: 20)
+                        
+                        AppTitleText(text: "Import Your\nHistory")
+                        
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "doc.text.magnifyingglass")
+                                    .font(.system(size: 18))
+                                    .foregroundColor(AppColors.cream)
+                                
+                                Text("Import Guide")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(AppColors.cream)
+                            }
+                            
+                            Text("Attach a CSV, JSON, or TXT file. We auto-detect **date** and **severity** columns, and rescale values to our **1–10 scale** using the max value you enter.")
+                                .font(.system(size: 13))
+                                .foregroundColor(AppColors.cream.opacity(0.8))
+                                .lineSpacing(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color.white.opacity(0.06))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(AppColors.cream.opacity(0.15), lineWidth: 1)
                                 )
+                        )
+                        .padding(.bottom, 20)
+                        .padding(.horizontal, 32)
+                        
+                        VStack(spacing: 20) {
+                            Image(systemName: "list.bullet.clipboard")
+                                .font(.system(size: 48, weight: .thin))
+                                .foregroundColor(AppColors.cream.opacity(0.3))
+                            
+                            VStack(spacing: 8) {
+                                Text("No Symptoms Found")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundColor(AppColors.cream)
+                                    .multilineTextAlignment(.center)
+                                
+                                Text("You haven't added any symptoms to track yet. You can skip this and add them later in settings.")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(AppColors.cream.opacity(0.6))
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .lineLimit(nil)
+                            }
+                            .padding(.horizontal, 24)
+                        }
+                        .padding(.vertical, 28)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20)
+                                .fill(Color.white.opacity(0.03))
+                        )
+                        .padding(.horizontal, 32)
+                        
+                        VStack(spacing: 12) {
+                            if let errorMessage = errorMessage {
+                                Text(errorMessage)
+                                    .font(.system(size: 13))
+                                    .foregroundColor(AppColors.errorRed)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 36)
+                            }
+                            
+                            StyledLoadingButton(
+                                title: "Finish",
+                                isLoading: isFinishing,
+                                isDisabled: false
+                            ) {
+                                finishOnboarding()
                             }
                         }
-                        .padding(.horizontal, 36)
+                        .padding(.vertical, 30)
+                        
+                        Spacer()
+                    }else {
+                        // Flexible ScrollView (Removed the 380 maxHeight)
+                        ScrollView {
+                            // --- HEADER SECTION ---
+                            AppTitleText(text: "Import Your\nHistory")
+                            
+                            VStack(spacing: 20) {
+                                // Integrated Guide Box
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "doc.text.magnifyingglass")
+                                            .font(.system(size: 18))
+                                            .foregroundColor(AppColors.cream)
+                                        
+                                        Text("Import Guide")
+                                            .font(.system(size: 14, weight: .bold))
+                                            .foregroundColor(AppColors.cream)
+                                    }
+                                    
+                                    Text("Attach a CSV, JSON, or TXT file. We auto-detect **date** and **severity** columns, and rescale values to our **1–10 scale** using the max value you enter.")
+                                        .font(.system(size: 13))
+                                        .foregroundColor(AppColors.cream.opacity(0.8))
+                                        .lineSpacing(3)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .padding(16)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(Color.white.opacity(0.06))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .stroke(AppColors.cream.opacity(0.15), lineWidth: 1)
+                                        )
+                                )
+                                
+                                // Symptom Rows
+                                ForEach(symptoms) { symptom in
+                                    SymptomImportRow(
+                                        symptom: symptom,
+                                        status: importStatus[symptom.symptom_id],
+                                        scaleMax: Binding(
+                                            get: { scaleInputs[symptom.symptom_id] ?? "10" },
+                                            set: { scaleInputs[symptom.symptom_id] = $0 }
+                                        ),
+                                        onChooseFile: {
+                                            activeSymptomId = symptom.symptom_id
+                                            showingFilePicker = true
+                                        },
+                                        onUpload: {
+                                            uploadFile(symptomId: symptom.symptom_id)
+                                        },
+                                        onShowRejections: {
+                                            showingRejectionDetail = importStatus[symptom.symptom_id]
+                                        },
+                                        focusBinding: $isNumberFieldFocused
+                                    )
+                                }
+                                VStack(spacing: 12) {
+                                    if let errorMessage = errorMessage {
+                                        Text(errorMessage)
+                                            .font(.system(size: 13))
+                                            .foregroundColor(AppColors.errorRed)
+                                            .multilineTextAlignment(.center)
+                                            .padding(.horizontal, 36)
+                                    }
+                                    
+                                    StyledLoadingButton(
+                                        title: "Finish",
+                                        isLoading: isFinishing,
+                                        isDisabled: false
+                                    ) {
+                                        finishOnboarding()
+                                    }
+                                }
+                                .padding(.bottom, 30)
+                            }
+                            .padding(.horizontal, 32)
+                            }
+                           
+                            .padding(.bottom, 20)
+                        }
+                        
                     }
-                    .frame(maxHeight: 380)
-                }
-                
-                if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .font(.system(size: 13))
-                        .foregroundColor(AppColors.errorRed)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 36)
-                }
-                
-                StyledLoadingButton(
-                    title: "Finish",
-                    isLoading: isFinishing,
-                    isDisabled: false
-                ) {
-                    finishOnboarding()
-                }
-                .padding(.top, 8)
-                
-                Spacer()
             }
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    isNumberFieldFocused = false
+                }
+                .foregroundColor(AppColors.cream)
+                .fontWeight(.semibold)
+            }
+        }
         .task {
             await loadSymptoms()
         }
@@ -130,6 +255,11 @@ struct OnboardingImportView: View {
         .sheet(item: $showingRejectionDetail) { status in
             RejectionDetailView(status: status)
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isNumberFieldFocused = false
+            hideKeyboard()
+        }
     }
     
     private var allowedFileTypes: [UTType] {
@@ -141,6 +271,14 @@ struct OnboardingImportView: View {
     // MARK: - Load Symptoms
     private func loadSymptoms() async {
         isLoadingSymptoms = true
+        
+        if let previewSymptoms = previewSymptoms {
+            symptoms = previewSymptoms
+            isLoadingSymptoms = false
+            return
+        }
+
+        
         symptoms = await OnboardingFunctions.fetchUserSymptoms()
         isLoadingSymptoms = false
     }
@@ -154,6 +292,7 @@ struct OnboardingImportView: View {
         case .failure(let error):
             importStatus[symptomId] = SymptomImportStatus(
                 symptomId: symptomId,
+                fileURL: nil,
                 fileName: "",
                 state: .error(error.localizedDescription),
                 validLogs: [],
@@ -163,21 +302,32 @@ struct OnboardingImportView: View {
             )
         case .success(let urls):
             guard let url = urls.first else { return }
-            processFile(url: url, symptomId: symptomId)
+            // Just store the file, don't process
+            importStatus[symptomId] = SymptomImportStatus(
+                symptomId: symptomId,
+                fileURL: url,
+                fileName: url.lastPathComponent,
+                state: .readyToUpload,
+                validLogs: [],
+                rejections: [],
+                inserted: 0,
+                skipped: 0
+            )
         }
     }
     
-    private func processFile(url: URL, symptomId: Int) {
-        let fileName = url.lastPathComponent
+    private func uploadFile(symptomId: Int) {
+        guard let status = importStatus[symptomId],
+              let url = status.fileURL else { return }
         
-        // Read the user-entered scale (default to 10)
+        let fileName = status.fileName
         let scaleText = scaleInputs[symptomId] ?? "10"
         let scaleMax = Int(scaleText) ?? 10
         
-        // Validate scale
         guard scaleMax > 0 else {
             importStatus[symptomId] = SymptomImportStatus(
                 symptomId: symptomId,
+                fileURL: url,
                 fileName: fileName,
                 state: .error("Scale max must be greater than 0"),
                 validLogs: [],
@@ -190,6 +340,7 @@ struct OnboardingImportView: View {
         
         importStatus[symptomId] = SymptomImportStatus(
             symptomId: symptomId,
+            fileURL: url,
             fileName: fileName,
             state: .parsing,
             validLogs: [],
@@ -202,11 +353,11 @@ struct OnboardingImportView: View {
             do {
                 let parseResult = try LogFileParser.parse(fileURL: url)
                 
-                // Check if any values exceed the user's stated scale max
                 if let filesMax = parseResult.maxSeverity, filesMax > scaleMax {
                     await MainActor.run {
                         importStatus[symptomId] = SymptomImportStatus(
                             symptomId: symptomId,
+                            fileURL: url,
                             fileName: fileName,
                             state: .error("File contains values up to \(filesMax), but scale max is \(scaleMax). Increase the scale max and retry."),
                             validLogs: [],
@@ -218,19 +369,14 @@ struct OnboardingImportView: View {
                     return
                 }
                 
-                // Rescale to 1-10
                 let rescaledLogs = LogFileParser.rescale(logs: parseResult.validLogs, fromMax: scaleMax)
-                
-                // Save
-                let saveResult = await OnboardingFunctions.saveLogs(
-                    symptomId: symptomId,
-                    logs: rescaledLogs
-                )
+                let saveResult = await OnboardingFunctions.saveLogs(symptomId: symptomId, logs: rescaledLogs)
                 
                 await MainActor.run {
                     if let saveError = saveResult.error {
                         importStatus[symptomId] = SymptomImportStatus(
                             symptomId: symptomId,
+                            fileURL: url,
                             fileName: fileName,
                             state: .error(saveError),
                             validLogs: rescaledLogs,
@@ -241,6 +387,7 @@ struct OnboardingImportView: View {
                     } else {
                         importStatus[symptomId] = SymptomImportStatus(
                             symptomId: symptomId,
+                            fileURL: url,
                             fileName: fileName,
                             state: .completed,
                             validLogs: rescaledLogs,
@@ -254,6 +401,7 @@ struct OnboardingImportView: View {
                 await MainActor.run {
                     importStatus[symptomId] = SymptomImportStatus(
                         symptomId: symptomId,
+                        fileURL: url,
                         fileName: fileName,
                         state: .error(error.localizedDescription),
                         validLogs: [],
@@ -276,6 +424,7 @@ struct OnboardingImportView: View {
 // MARK: - Symptom Import Status
 struct SymptomImportStatus: Identifiable {
     let symptomId: Int
+    let fileURL: URL?
     let fileName: String
     let state: State
     let validLogs: [ParsedLog]
@@ -286,6 +435,7 @@ struct SymptomImportStatus: Identifiable {
     var id: Int{ symptomId }
     
     enum State {
+        case readyToUpload
         case parsing
         case completed
         case error(String)
@@ -297,74 +447,104 @@ struct SymptomImportRow: View {
     let status: SymptomImportStatus?
     @Binding var scaleMax: String
     let onChooseFile: () -> Void
+    let onUpload: () -> Void
     let onShowRejections: () -> Void
+
+    var focusBinding: FocusState<Bool>.Binding
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // Symptom name header
-            Text(symptom.symptom_name)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(AppColors.cream)
-            
-            // Helper explanation (full width, readable)
-            Text("What was the highest rating possible in your original log? We'll rescale your values to fit our 1–10 scale.")
-                .font(.system(size: 12))
-                .foregroundColor(AppColors.cream.opacity(0.7))
-                .fixedSize(horizontal: false, vertical: true)
-            
-            // Scale input + Choose File — bottom row
-            HStack(alignment: .center, spacing: 12) {
-                // Scale input group
-                HStack(spacing: 8) {
-                    Text("Highest value:")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(AppColors.cream.opacity(0.85))
+        VStack(alignment: .leading, spacing: 12) {
+            // Symptom name + scale input on the same row
+            HStack(alignment: .center) {
+                Text(symptom.symptom_name)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(AppColors.cream)
+                
+                Spacer()
+                
+                // Compact scale input
+                HStack(spacing: 6) {
+                    Text("Max:")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(AppColors.cream.opacity(0.7))
                     
                     TextField("10", text: $scaleMax)
                         .keyboardType(.numberPad)
+                        .focused(focusBinding)
                         .multilineTextAlignment(.center)
                         .foregroundColor(AppColors.cream)
-                        .font(.system(size: 15, weight: .semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 8)
-                        .frame(width: 60)
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 6)
+                        .frame(width: 52)
                         .background(
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(Color.white.opacity(0.12))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8)
-                                        .stroke(AppColors.cream.opacity(0.35), lineWidth: 1)
+                                        .stroke(AppColors.cream.opacity(0.3), lineWidth: 1)
                                 )
                         )
+                }
+            }
+            
+            // File action row
+            HStack(spacing: 10) {
+                // File name (or placeholder)
+                HStack(spacing: 6) {
+                    Image(systemName: status?.fileURL == nil ? "doc" : "paperclip")
+                        .font(.system(size: 11))
+                        .foregroundColor(AppColors.cream.opacity(0.6))
+                    
+                    Text(status?.fileURL == nil ? "No file attached" : status?.fileName ?? "")
+                        .font(.system(size: 12))
+                        .foregroundColor(AppColors.cream.opacity(status?.fileURL == nil ? 0.5 : 0.85))
+                        .italic(status?.fileURL == nil)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
                 
                 Spacer()
                 
-                // Choose File / Retry button
+                // Choose / Change file button
                 Button(action: onChooseFile) {
-                    HStack(spacing: 6) {
-                        Image(systemName: status == nil ? "doc.badge.plus" : "arrow.clockwise")
-                            .font(.system(size: 12, weight: .bold))
-                        Text(status == nil ? "Choose File" : "Retry")
-                            .font(.system(size: 13, weight: .semibold))
+                    HStack(spacing: 5) {
+                        Image(systemName: status?.fileURL == nil ? "doc.badge.plus" : "arrow.triangle.2.circlepath")
+                            .font(.system(size: 11, weight: .bold))
+                        Text(status?.fileURL == nil ? "Choose" : "Change")
+                            .font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundColor(AppColors.darkGreenText)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 18).fill(AppColors.cream))
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(AppColors.cream))
                 }
                 .buttonStyle(.plain)
+                
+                // Upload button (only when a file is attached)
+                if let status = status, status.fileURL != nil, canUpload(status: status) {
+                    Button(action: onUpload) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "arrow.up.circle.fill")
+                                .font(.system(size: 12, weight: .bold))
+                            Text(uploadButtonLabel(status: status))
+                                .font(.system(size: 12, weight: .semibold))
+                        }
+                        .foregroundColor(AppColors.darkGreenText)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(AppColors.cream))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             
-            // Status area (parsing / completed / error)
+            // Status area (only appears when there's something to show)
             if let status = status {
-                Divider()
-                    .background(AppColors.cream.opacity(0.15))
-                    .padding(.vertical, 2)
                 statusSection(status)
             }
         }
-        .padding(16)
+        .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(Color.white.opacity(0.08))
@@ -375,23 +555,44 @@ struct SymptomImportRow: View {
         )
     }
     
-    // MARK: - Status Section (keep your existing implementation)
+    // MARK: - Helpers
+    private func canUpload(status: SymptomImportStatus) -> Bool {
+        switch status.state {
+        case .readyToUpload, .error, .completed: return true
+        case .parsing: return false
+        }
+    }
+    
+    private func uploadButtonLabel(status: SymptomImportStatus) -> String {
+        switch status.state {
+        case .completed: return "Re-Upload"
+        case .error: return "Retry"
+        default: return "Upload"
+        }
+    }
+    
+    // MARK: - Status Section
     @ViewBuilder
     private func statusSection(_ status: SymptomImportStatus) -> some View {
         switch status.state {
+        case .readyToUpload:
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.right.circle")
+                    .font(.system(size: 11))
+                    .foregroundColor(AppColors.cream.opacity(0.6))
+                Text("Ready — tap Upload when your scale max is set")
+                    .font(.system(size: 11))
+                    .foregroundColor(AppColors.cream.opacity(0.7))
+            }
         case .parsing:
             HStack(spacing: 8) {
                 ProgressView().progressViewStyle(CircularProgressViewStyle(tint: AppColors.cream))
-                Text("Parsing \(status.fileName)…")
+                Text("Processing…")
                     .font(.system(size: 12))
                     .foregroundColor(AppColors.cream.opacity(0.8))
             }
         case .completed:
-            VStack(alignment: .leading, spacing: 4) {
-                Text("📄 \(status.fileName)")
-                    .font(.system(size: 11))
-                    .foregroundColor(AppColors.cream.opacity(0.7))
-                
+            VStack(alignment: .leading, spacing: 3) {
                 Text("✅ Imported \(status.inserted) log\(status.inserted == 1 ? "" : "s")")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(AppColors.cream)
@@ -416,6 +617,7 @@ struct SymptomImportRow: View {
             Text("❌ \(message)")
                 .font(.system(size: 12))
                 .foregroundColor(AppColors.errorRed)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -480,9 +682,32 @@ struct RejectionDetailView: View {
     }
 }
 
-#Preview {
+extension View {
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil,
+            from: nil,
+            for: nil
+        )
+    }
+}
+
+#Preview("With Symptoms") {
     NavigationStack {
-        OnboardingImportView()
+        OnboardingImportView(previewSymptoms: [
+            SymptomRecord(symptom_id: 1, symptom_name: "Migraine"),
+            SymptomRecord(symptom_id: 2, symptom_name: "Nausea"),
+            SymptomRecord(symptom_id: 3, symptom_name: "Fatigue")
+        ])
+        .environmentObject(ThemeManager())
+        .environmentObject(AppState())
+    }
+}
+
+#Preview("Empty State") {
+    NavigationStack {
+        OnboardingImportView(previewSymptoms: [])
             .environmentObject(ThemeManager())
             .environmentObject(AppState())
     }
