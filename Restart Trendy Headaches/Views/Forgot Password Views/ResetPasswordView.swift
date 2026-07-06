@@ -14,6 +14,7 @@ struct ResetPasswordView: View {
     @State private var errorMessage: String? = nil
     @State private var showSuccess: Bool = false
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var themeManager: ThemeManager
 
     @Environment(\.dismiss) private var dismiss
 
@@ -124,5 +125,13 @@ struct ResetPasswordView: View {
         case .failure(let message):
             errorMessage = message
         }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ForgotPasswordView()
+            .environmentObject(AppState())
+            .environmentObject(ThemeManager())
     }
 }

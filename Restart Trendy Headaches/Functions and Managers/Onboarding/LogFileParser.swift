@@ -382,4 +382,6 @@ struct LogFileParser {
             return ParsedLog(date: log.date, severity: clamped)
         }
     }
+    
+    
 }
