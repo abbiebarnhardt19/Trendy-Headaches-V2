@@ -46,6 +46,7 @@ struct MedicationRecord: Identifiable, Codable {
     let max_frequency_unit: String?
     let start_date: String
     let end_date: String?
+    let symptom_id: Int64?
     
     var id: Int64 { medication_id ?? Int64.random(in: 1...Int64.max) }
     
@@ -65,6 +66,7 @@ struct NewMedicationInput: Encodable {
     let max_frequency_unit: String?
     let start_date: String
     let end_date: String?
+    let symptom_id: Int64?
 }
 
 // MARK: - Medication Functions
@@ -106,7 +108,8 @@ struct MedicationFunctions {
         maxFrequency: Int?,
         maxFrequencyUnit: FrequencyUnit?,
         startDate: Date,
-        endDate: Date?
+        endDate: Date?,
+        symptomId: Int64? = nil          // 👈 NEW
     ) async -> Result {
         do {
             guard let userId = SupabaseManager.shared.client.auth.currentUser?.id else {
@@ -125,7 +128,8 @@ struct MedicationFunctions {
                 max_frequency: maxFrequency,
                 max_frequency_unit: maxFrequencyUnit?.rawValue,
                 start_date: formatter.string(from: startDate),
-                end_date: endDate.map { formatter.string(from: $0) }
+                end_date: endDate.map { formatter.string(from: $0) },
+                symptom_id: symptomId          // 👈 NEW
             )
             
             try await SupabaseManager.shared.client
@@ -138,6 +142,31 @@ struct MedicationFunctions {
         } catch {
             print("❌ Failed to add medication: \(error)")
             return .failure(error.localizedDescription)
+        }
+    }
+    
+//    // Add to MedicationFunctions, or create a SymptomFunctions file
+    @MainActor
+    static func fetchSymptoms() async -> [SymptomRecord] {
+        do {
+            guard let userId = SupabaseManager.shared.client.auth.currentUser?.id else {
+                return []
+            }
+
+            
+            let response: [SymptomRecord] = try await SupabaseManager.shared.client
+                .from("Symptoms")
+                .select()
+                .eq("user_id", value: userId.uuidString)   // 👈 Explicit .uuidString
+                .order("created_at", ascending: false)
+                .execute()
+                .value
+
+            return response
+        } catch {
+            print("❌ Failed to fetch symptoms: \(error)")
+            print("❌ Detailed error: \(String(describing: error))")
+            return []
         }
     }
     

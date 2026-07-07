@@ -12,6 +12,9 @@ struct ProfileView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var appState: AppState
     
+    @State private var showLogoutConfirmation: Bool = false
+    @State private var isLoggingOut: Bool = false
+    
     var body: some View {
         ZStack {
             themeManager.currentTheme.background.ignoresSafeArea()
@@ -38,6 +41,51 @@ struct ProfileView: View {
                 Spacer()
                 
                 AppTitleText(text: "Profile View!")
+                
+                Button(action: { showLogoutConfirmation = true }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("Log Out")
+                            .font(.system(size: 15, weight: .semibold))
+                    }
+                    .foregroundColor(AppColors.cream)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.red.opacity(0.6))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(AppColors.cream.opacity(0.3), lineWidth: 1)
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(isLoggingOut)
+                .opacity(isLoggingOut ? 0.5 : 1.0)
+                .padding(.horizontal, 24)
+                .confirmationDialog(
+                    "Are you sure you want to log out?",
+                    isPresented: $showLogoutConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button("Log Out", role: .destructive) {
+                        Task {
+                            isLoggingOut = true
+                            do {
+                                try await SupabaseManager.shared.signOut()
+
+                                appState.isLoggedIn = false
+                                print("✅ Signed out")
+                            } catch {
+                                print("❌ Sign out failed: \(error)")
+                            }
+                            isLoggingOut = false
+                        }
+                    }
+                    Button("Cancel", role: .cancel) { }
+                }
                 
                 Spacer()
             }

@@ -206,7 +206,8 @@ struct OnboardingMedicationsView: View {
             maxFrequency: input.maxFrequency,
             maxFrequencyUnit: input.maxFrequencyUnit,
             startDate: input.startDate,
-            endDate: input.endDate
+            endDate: input.endDate,
+            symptomId: input.symptomId
         )
         
         switch result {
@@ -241,6 +242,7 @@ struct NewMedicationDraft {
     let maxFrequencyUnit: FrequencyUnit?
     let startDate: Date
     let endDate: Date?
+    let symptomId: Int64?   
 }
 
 struct CleanFieldStyle: TextFieldStyle {
@@ -274,7 +276,8 @@ struct CleanFieldStyle: TextFieldStyle {
                 max_frequency: 3,
                 max_frequency_unit: "day",
                 start_date: "2026-01-01",
-                end_date: nil
+                end_date: nil,
+                symptom_id: nil
             ),
         ])
         .environmentObject(ThemeManager())

@@ -24,6 +24,11 @@ struct AddMedicationSheet: View {
     @State private var hasEndDate: Bool = false
     @State private var endDate: Date = Date()
     
+    @State private var symptoms: [SymptomRecord] = []
+    @State private var isLoadingSymptoms: Bool = false
+    @State private var selectedSymptom: SymptomRecord? = nil
+    @State private var linkToSymptom: Bool = false
+    
     private let commonUnits = ["mg", "ml", "g", "mcg", "IU", "tablet", "capsule", "puff"]
     
     var canSave: Bool {
@@ -75,6 +80,8 @@ struct AddMedicationSheet: View {
                                             )
                                     )
                                 }
+                                .menuStyle(.button)          // 👈 ADD
+                                .buttonStyle(.plain)         // 👈 ADD
                             }
                         }
                         
@@ -99,6 +106,62 @@ struct AddMedicationSheet: View {
                                 }
                             }
                         }
+                        
+
+                        Toggle(isOn: $linkToSymptom) {
+                            Text("Link to a symptom")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(AppColors.cream)
+                        }
+                        .tint(themeManager.currentTheme.waveLight)
+                        .onChange(of: linkToSymptom) { _, newValue in
+                            if !newValue { selectedSymptom = nil }
+                        }
+
+                        if linkToSymptom {
+                            fieldSection(title: "Symptom") {
+                                Menu {
+                                    // 👈 Changed from availableSymptoms to symptoms
+                                    ForEach(symptoms, id: \.id) { symptom in
+                                        Button(symptom.symptom_name) {
+                                            selectedSymptom = symptom
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                } label: {
+                                    HStack {
+                                        Text(selectedSymptom?.symptom_name ?? "Select a symptom")
+                                            .foregroundColor(selectedSymptom == nil
+                                                             ? AppColors.cream.opacity(0.5)
+                                                             : AppColors.cream)
+                                        Spacer()
+                                        Image(systemName: "chevron.down")
+                                            .font(.system(size: 12))
+                                            .foregroundColor(AppColors.cream.opacity(0.7))
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 12)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color.white.opacity(0.1))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 10)
+                                                    .stroke(AppColors.cream.opacity(0.25), lineWidth: 1)
+                                            )
+                                    )
+                                }
+                            }
+                            .menuStyle(.button)          // 👈 ADD
+                            .buttonStyle(.plain)         // 👈 ADD
+                            
+                            // 👈 Changed from availableSymptoms to symptoms
+                            if symptoms.isEmpty && !isLoadingSymptoms {
+                                Text("No symptoms found. Add symptoms first to link them.")
+                                    .font(.system(size: 12))
+                                        .foregroundColor(AppColors.cream.opacity(0.6))
+                            }
+                        }
+                        
                         
                         // Max frequency (optional)
                         Toggle(isOn: $hasMaxFrequency) {
@@ -195,7 +258,16 @@ struct AddMedicationSheet: View {
                     .padding(10)
                 }
             }
+            .task {
+                await loadSymptoms()
+            }
         }
+    }
+    
+    private func loadSymptoms() async {
+        isLoadingSymptoms = true
+        symptoms = await OnboardingFunctions.fetchUserSymptoms()
+        isLoadingSymptoms = false
     }
     
     private func saveDraft() {
@@ -203,7 +275,10 @@ struct AddMedicationSheet: View {
         
         let maxFreq: Int? = hasMaxFrequency ? Int(maxFrequencyText) : nil
         let maxFreqUnit: FrequencyUnit? = hasMaxFrequency ? maxFrequencyUnit : nil
-        
+        var symptomId: Int64? = nil
+        if linkToSymptom, let symptom = selectedSymptom {
+            symptomId = Int64(symptom.id)
+        }
         let draft = NewMedicationDraft(
             name: name,
             dosageNumber: dosage,
@@ -212,7 +287,8 @@ struct AddMedicationSheet: View {
             maxFrequency: maxFreq,
             maxFrequencyUnit: maxFreqUnit,
             startDate: startDate,
-            endDate: hasEndDate ? endDate : nil
+            endDate: hasEndDate ? endDate : nil,
+            symptomId: symptomId
         )
         
         onSave(draft)
