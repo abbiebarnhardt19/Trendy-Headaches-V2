@@ -13,6 +13,8 @@ struct CreateAccountView: View {
     @State private var errorMessage: String? = nil
     @State private var showConfirmationScreen: Bool = false
     
+    
+    
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {

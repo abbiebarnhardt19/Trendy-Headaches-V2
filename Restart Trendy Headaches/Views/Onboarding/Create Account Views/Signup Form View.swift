@@ -11,6 +11,9 @@ struct SignupFormView: View {
     @Binding var password: String
     @Binding var confirmPassword: String
     
+    @State private var hasAgreedToPolicy: Bool = false
+    @State private var showDataPolicy: Bool = false
+    
     let isLoading: Bool
     let errorMessage: String?
     let canSubmit: Bool
@@ -38,16 +41,48 @@ struct SignupFormView: View {
                     .padding(.horizontal, 36)
             }
             
+            // Data Policy Agreement
+            HStack(spacing: 8) {
+                Button(action: { hasAgreedToPolicy.toggle() }) {
+                    Image(systemName: hasAgreedToPolicy ? "checkmark.square.fill" : "square")
+                        .font(.system(size: 22))
+                        .foregroundColor(hasAgreedToPolicy
+                                         ? AppColors.waveLight
+                                         : AppColors.cream.opacity(0.6))
+                }
+                .buttonStyle(.plain)
+                
+                Text("I agree to the")
+                    .font(.system(size: 13))
+                    .foregroundColor(AppColors.cream)
+                
+                Button(action: { showDataPolicy = true }) {
+                    Text("Data & Privacy Policy")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(AppColors.waveLight)
+                        .underline()
+                }
+                .buttonStyle(.plain)
+                
+                Spacer()
+                
+
+            }
+            .padding(.horizontal, 40)
+            
             StyledLoadingButton(
                 title: "Create Account",
                 isLoading: isLoading,
-                isDisabled: !canSubmit
+                isDisabled: (!hasAgreedToPolicy || !canSubmit)
             ) {
                 onSubmit()
             }
             .padding(.top, 16)
             
             Spacer()
+        }
+        .sheet(isPresented: $showDataPolicy) {
+            DataPolicyView()
         }
     }
 }
