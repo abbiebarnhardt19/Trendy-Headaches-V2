@@ -159,7 +159,7 @@ struct SymptomImportRow: View {
             }
         case .completed:
             VStack(alignment: .leading, spacing: 3) {
-                Text("✅ Imported \(status.inserted) log\(status.inserted == 1 ? "" : "s")")
+                Text("Imported \(status.inserted) log\(status.inserted == 1 ? "" : "s")")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(AppColors.cream)
                 
@@ -171,7 +171,7 @@ struct SymptomImportRow: View {
                 
                 if !status.rejections.isEmpty {
                     Button(action: onShowRejections) {
-                        Text("⚠️ \(status.rejections.count) row\(status.rejections.count == 1 ? "" : "s") rejected — tap to view")
+                        Text("\(status.rejections.count) row\(status.rejections.count == 1 ? "" : "s") rejected — tap to view")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundColor(AppColors.errorRed)
                             .underline()
@@ -180,7 +180,7 @@ struct SymptomImportRow: View {
                 }
             }
         case .error(let message):
-            Text("❌ \(message)")
+            Text("\(message)")
                 .font(.system(size: 12))
                 .foregroundColor(AppColors.errorRed)
                 .fixedSize(horizontal: false, vertical: true)

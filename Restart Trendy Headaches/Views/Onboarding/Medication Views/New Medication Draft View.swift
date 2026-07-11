@@ -80,8 +80,8 @@ struct AddMedicationSheet: View {
                                             )
                                     )
                                 }
-                                .menuStyle(.button)          // 👈 ADD
-                                .buttonStyle(.plain)         // 👈 ADD
+                                .menuStyle(.button)
+                                .buttonStyle(.plain)
                             }
                         }
                         
@@ -121,7 +121,7 @@ struct AddMedicationSheet: View {
                         if linkToSymptom {
                             fieldSection(title: "Symptom") {
                                 Menu {
-                                    // 👈 Changed from availableSymptoms to symptoms
+                                    // Changed from availableSymptoms to symptoms
                                     ForEach(symptoms, id: \.id) { symptom in
                                         Button(symptom.symptom_name) {
                                             selectedSymptom = symptom
@@ -151,10 +151,10 @@ struct AddMedicationSheet: View {
                                     )
                                 }
                             }
-                            .menuStyle(.button)          // 👈 ADD
-                            .buttonStyle(.plain)         // 👈 ADD
+                            .menuStyle(.button)
+                            .buttonStyle(.plain)
                             
-                            // 👈 Changed from availableSymptoms to symptoms
+                            //  Changed from availableSymptoms to symptoms
                             if symptoms.isEmpty && !isLoadingSymptoms {
                                 Text("No symptoms found. Add symptoms first to link them.")
                                     .font(.system(size: 12))
@@ -202,6 +202,8 @@ struct AddMedicationSheet: View {
                                             )
                                     )
                                 }
+                                .menuStyle(.button)
+                                .buttonStyle(.plain)
                             }
                         }
                         

@@ -12,60 +12,81 @@ enum TabBarAppearance {
     
     // MARK: - Public API
     
-    /// Applies the given theme to all tab bars — both future instances and live ones.
     static func apply(theme: AppTheme) {
         let appearance = buildAppearance(for: theme)
         
-        // Set defaults for future tab bars
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
         
-        // Force-refresh any live tab bars already on screen
         DispatchQueue.main.async {
             refreshLiveTabBars(appearance: appearance)
         }
         
-        print("🎨 Tab bar → bg: \(theme.rawValue), active: waveDark, inactive: waveLight")
+        print("🎨 Tab bar → bg: \(theme.rawValue), icon: cream (constant), bubble: waveDark")
     }
     
     // MARK: - Appearance Builder
     
+    // MARK: - Appearance Builder
+
     private static func buildAppearance(for theme: AppTheme) -> UITabBarAppearance {
-        let bgColor       = UIColor(theme.background)
-        let selectedColor = UIColor(theme.waveDark)   // Active indicator
-        let normalColor   = UIColor(theme.waveLight)  // Inactive icons/text
+        let bgColor     = UIColor(theme.background)
+        let iconColor   = UIColor(theme.waveLight)      // 👈 SAME for selected + unselected
+        let bubbleColor = UIColor(theme.waveDark)       // 👈 Selection bubble
         
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = bgColor
-        appearance.backgroundEffect = nil       // Kill translucent blur
-        appearance.shadowColor = .clear         // Remove top hairline
-        appearance.shadowImage = UIImage()      // Extra safety
+        appearance.backgroundEffect = nil
+        appearance.shadowColor = .clear
+        appearance.shadowImage = UIImage()
         
-        // Configure all three layout modes
-        configureItem(appearance.stackedLayoutAppearance,       selected: selectedColor, normal: normalColor)
-        configureItem(appearance.inlineLayoutAppearance,        selected: selectedColor, normal: normalColor)
-        configureItem(appearance.compactInlineLayoutAppearance, selected: selectedColor, normal: normalColor)
+        // 🎯 THE BUBBLE — this is the correct API (on UITabBarAppearance, not UITabBarItemAppearance)
+        appearance.selectionIndicatorTintColor = bubbleColor
+        appearance.selectionIndicatorImage = makeSelectionBubble()
+        
+        // Configure icon/text colors (same for both states)
+        configureItem(appearance.stackedLayoutAppearance,       iconColor: iconColor)
+        configureItem(appearance.inlineLayoutAppearance,        iconColor: iconColor)
+        configureItem(appearance.compactInlineLayoutAppearance, iconColor: iconColor)
         
         return appearance
     }
-    
+
     private static func configureItem(_ itemAppearance: UITabBarItemAppearance,
-                                      selected: UIColor,
-                                      normal: UIColor) {
-        // Selected state
-        itemAppearance.selected.iconColor = selected
+                                      iconColor: UIColor) {
+        // Selected — same cream color
+        itemAppearance.selected.iconColor = iconColor
         itemAppearance.selected.titleTextAttributes = [
-            .foregroundColor: selected,
+            .foregroundColor: iconColor,
             .font: UIFont.systemFont(ofSize: 11, weight: .semibold)
         ]
         
-        // Unselected state
-        itemAppearance.normal.iconColor = normal
+        // Unselected — identical cream color (no color change on tap)
+        itemAppearance.normal.iconColor = iconColor
         itemAppearance.normal.titleTextAttributes = [
-            .foregroundColor: normal,
+            .foregroundColor: iconColor,
             .font: UIFont.systemFont(ofSize: 11, weight: .medium)
         ]
+    }
+
+    // MARK: - Selection Bubble Image
+
+    /// Generates a rounded-rectangle "bubble" template image.
+    /// The color is applied by UIKit via `selectionIndicatorTintColor`.
+    private static func makeSelectionBubble() -> UIImage {
+        let size = CGSize(width: 64, height: 48)
+        let cornerRadius: CGFloat = 16
+        
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let rect = CGRect(origin: .zero, size: size)
+            let path = UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius)
+            UIColor.white.setFill()   // Color doesn't matter — will be tinted
+            path.fill()
+        }
+        // .alwaysTemplate = UIKit will tint it with selectionIndicatorTintColor
+        return image.withRenderingMode(.alwaysTemplate)
     }
     
     // MARK: - Live Refresh

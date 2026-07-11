@@ -125,16 +125,17 @@ struct OnboardingFunctions {
                 return []
             }
             
-            print("🔍 fetchUserSymptoms: Looking up symptoms for user \(userId.uuidString)")
+            print("🔍 fetchUserSymptoms: Looking up active symptoms for user \(userId.uuidString)")
             
             let symptoms: [SymptomRecord] = try await SupabaseManager.shared.client
                 .from("Symptoms")
                 .select("symptom_id, symptom_name")
                 .eq("user_id", value: userId)
+                .is("end_date", value: nil)   // 👈 Only symptoms without an end_date
                 .execute()
                 .value
             
-            print("✅ fetchUserSymptoms: Found \(symptoms.count) symptom(s)")
+            print("✅ fetchUserSymptoms: Found \(symptoms.count) active symptom(s)")
             for s in symptoms {
                 print("   - \(s.symptom_name) [\(s.symptom_id)]")
             }
@@ -249,6 +250,28 @@ struct OnboardingFunctions {
         } catch {
             print("❌ Failed to load user theme: \(error)")
             return nil
+        }
+    }
+    
+    // MARK: - Soft-Delete Symptom (sets end_date instead of removing)
+    @MainActor
+    static func endSymptom(symptomId: Int) async -> Result {
+        do {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yyyy-MM-dd"
+            let today = formatter.string(from: Date())
+            
+            try await SupabaseManager.shared.client
+                .from("Symptoms")
+                .update(["end_date": today])
+                .eq("symptom_id", value: String(symptomId))   // 👈 Int → String for PostgrestFilterValue
+                .execute()
+            
+            print("✅ Ended symptom \(symptomId) on \(today)")
+            return .success
+        } catch {
+            print("❌ Failed to end symptom: \(error)")
+            return .failure(error.localizedDescription)
         }
     }
 }

@@ -158,3 +158,15 @@ struct StyledLoadingButton: View {
     }
 }
 
+struct AppErrorText: View {
+    let text: String
+    
+    var body: some View {
+        Text(text)
+            .font(.system(size: 13))
+            .foregroundColor(AppColors.errorRed)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 36)
+    }
+}
+

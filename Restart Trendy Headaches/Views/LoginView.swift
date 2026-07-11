@@ -82,6 +82,10 @@ struct LoginView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .contentShape(Rectangle())      // 👈 ADD THIS
+        .onTapGesture {                  // 👈 ADD THIS
+            hideKeyboard()
+        }
     }
 
     // MARK: - View Helper

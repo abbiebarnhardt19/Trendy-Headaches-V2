@@ -42,7 +42,7 @@ struct MainTabView: View {
                 }
                 .tag(Tab.profile)
         }
-        .tint(themeManager.currentTheme.waveDark)
+        .tint(themeManager.currentTheme.waveLight)
         .onAppear {
             TabBarAppearance.apply(theme: themeManager.currentTheme)
         }
