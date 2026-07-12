@@ -1,8 +1,8 @@
 //
-//  ConfirmationView.swift
+//  Confirmation View.swift
 //  Restart Trendy Headaches
 //
-//  Created by Abigail Barnhardt on 7/6/26.
+//  Created by Abigail Barnhardt on 7/12/26.
 //
 
 import SwiftUI
