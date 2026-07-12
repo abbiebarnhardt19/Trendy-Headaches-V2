@@ -67,8 +67,7 @@ struct MedicationFormSheet: View {
                         
                         // Name
                         MedicationFieldSection(title: "Medication Name") {
-                            TextField("e.g. Ibuprofen", text: $name)
-                                .textFieldStyle(CleanFieldStyle())
+                            StyledField(label:"Medication Name", text: $name, prompt:"e.g. Ibuprofen", isSecure: false)
                         }
                         
                         // Dosage
@@ -137,7 +136,7 @@ struct MedicationFormSheet: View {
                     .padding(.top, 20)
                 }
                 .contentShape(Rectangle())
-                .onTapGesture { hideKeyboard() }
+                .onTapGesture { dismissKeyboard() }
             }
             .navigationTitle(mode.title)
             .navigationBarTitleDisplayMode(.inline)

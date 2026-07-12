@@ -13,79 +13,44 @@ struct LoginView: View {
 
     var body: some View {
         ZStack {
-            themeManager.currentTheme.background.ignoresSafeArea()
-
-            // --- WAVES ---
-            SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.3, isTop: true)
-                .fill(themeManager.currentTheme.waveDark.opacity(0.75))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.8, isTop: true)
-                .fill(themeManager.currentTheme.waveLight.opacity(0.85))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.6, isTop: false)
-                .fill(themeManager.currentTheme.waveDark.opacity(0.75))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.1, isTop: false)
-                .fill(themeManager.currentTheme.waveLight.opacity(0.85))
-                .ignoresSafeArea()
+            LoginBackground()
 
             // --- FORM ---
             VStack(spacing: 20) {
                 Spacer()
 
-                AppTitleText(text: "Welcome\nBack")
+                AppTitleText(text: "Welcome Back")
 
-                StyledField(label: "Email", text: $email, prompt: "", isSecure: false)
+                StyledField(label: "Email", text: $email, prompt: "", isSecure: false, horizontalPadding: 36)
                     .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
 
                 VStack(spacing: 4) {
-                    StyledField(label: "Password", text: $password, prompt: "", isSecure: true)
+                    StyledField(label: "Password", text: $password, prompt: "", isSecure: true, horizontalPadding: 36)
                     
                     // Forgot Password Link
                     HStack {
                         Spacer()
-                        NavigationLink(destination: ForgotPasswordView()) { // Replace with ForgotPasswordView()
-                            Text("Forgot Password?")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(AppColors.cream.opacity(0.80))
-                                .underline()
+                        AppNavigationLink(text: "Forgot Password?") {
+                            ForgotPasswordView()
                         }
-                        .buttonStyle(.plain) 
                     }
                     .padding(.horizontal, 36)
-                    .padding(.top, 10)
                 }
 
                 if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .font(.system(size: 13))
-                        .foregroundColor(AppColors.errorRed)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 36)
+                    AppErrorText(text: errorMessage)
                 }
 
-                StyledLoadingButton(
-                    title: "Log In",
-                    isLoading: isLoading,
-                    isDisabled: email.isEmpty || password.isEmpty
-                ) {
-                    Task { await submitLogin() }
-                }
-                .padding(.top, 16)
+                StyledLoadingButton(title: "Log In", isLoading: isLoading, isDisabled: email.isEmpty || password.isEmpty)
+                    { Task { await submitLogin() }}
 
                 Spacer()
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .contentShape(Rectangle())      // 👈 ADD THIS
-        .onTapGesture {                  // 👈 ADD THIS
-            hideKeyboard()
-        }
+        .contentShape(Rectangle())
+        .onTapGesture { dismissKeyboard()}
     }
 
     // MARK: - View Helper

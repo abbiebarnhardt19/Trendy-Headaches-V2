@@ -9,12 +9,7 @@ import SwiftUI
 import Foundation
 import Supabase
 
-// MARK: - Fetch User's Symptoms with IDs
-struct SymptomRecord: Decodable, Identifiable {
-    let symptom_id: Int
-    let symptom_name: String
-    var id: Int { symptom_id }
-}
+
 
 struct OnboardingFunctions {
     

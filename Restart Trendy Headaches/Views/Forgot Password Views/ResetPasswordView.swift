@@ -20,24 +20,7 @@ struct ResetPasswordView: View {
 
     var body: some View {
         ZStack {
-            AppColors.background.ignoresSafeArea()
-
-            // --- WAVES ---
-            SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.4, isTop: true)
-                .fill(AppColors.waveDark.opacity(0.75))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.9, isTop: true)
-                .fill(AppColors.waveLight.opacity(0.85))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.3, isTop: false)
-                .fill(AppColors.waveDark.opacity(0.75))
-                .ignoresSafeArea()
-
-            SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.6, isTop: false)
-                .fill(AppColors.waveLight.opacity(0.85))
-                .ignoresSafeArea()
+            ResetPasswordView()
 
             if showSuccess {
                 successView

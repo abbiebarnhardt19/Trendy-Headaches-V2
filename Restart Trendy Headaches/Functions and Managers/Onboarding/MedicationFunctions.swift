@@ -8,66 +8,6 @@
 import Foundation
 import Supabase
 
-// MARK: - Medication Type
-enum MedicationType: String, CaseIterable, Codable {
-    case preventative
-    case emergency
-    
-    var displayName: String {
-        switch self {
-        case .preventative: return "Preventative"
-        case .emergency: return "Emergency"
-        }
-    }
-}
-
-// MARK: - Frequency Unit
-enum FrequencyUnit: String, CaseIterable, Codable {
-    case day, week, month
-    
-    var displayName: String {
-        switch self {
-        case .day: return "per day"
-        case .week: return "per week"
-        case .month: return "per month"
-        }
-    }
-}
-
-// MARK: - Medication Record
-struct MedicationRecord: Identifiable, Codable {
-    let medication_id: Int64?
-    let user_id: String?
-    let medication_name: String
-    let dosage_number: Double
-    let dosage_unit: String
-    let medication_type: String
-    let max_frequency: Int?
-    let max_frequency_unit: String?
-    let start_date: String
-    let end_date: String?
-    let symptom_id: Int64?
-    
-    var id: Int64 { medication_id ?? Int64.random(in: 1...Int64.max) }
-    
-    var typeEnum: MedicationType {
-        MedicationType(rawValue: medication_type) ?? .preventative
-    }
-}
-
-// MARK: - Medication Input (for creating new)
-struct NewMedicationInput: Encodable {
-    let user_id: String
-    let medication_name: String
-    let dosage_number: Double
-    let dosage_unit: String
-    let medication_type: String
-    let max_frequency: Int?
-    let max_frequency_unit: String?
-    let start_date: String
-    let end_date: String?
-    let symptom_id: Int64?
-}
 
 // MARK: - Medication Functions
 struct MedicationFunctions {

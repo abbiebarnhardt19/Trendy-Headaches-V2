@@ -105,7 +105,7 @@ struct LogImportSheet: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 isNumberFieldFocused = false
-                hideKeyboard()
+                dismissKeyboard()
             }
         }
     }

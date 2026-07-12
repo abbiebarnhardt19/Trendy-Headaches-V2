@@ -27,12 +27,7 @@ struct MedicationsListSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.currentTheme.background.ignoresSafeArea()
-                
-                SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.4, isTop: true)
-                    .fill(themeManager.currentTheme.waveDark.opacity(0.75))
-                    .ignoresSafeArea()
-                
+                MedicationListViewBackground()
                 VStack(spacing: 16) {
                     AppTitleText(text: "Medications")
                         .padding(.top, 20)

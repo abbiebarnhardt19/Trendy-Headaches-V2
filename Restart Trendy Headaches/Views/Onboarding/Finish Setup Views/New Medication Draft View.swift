@@ -43,20 +43,13 @@ struct AddMedicationSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         // Medication name
-                        MedicationFieldSection(title: "Medication Name") {
-                            TextField("e.g. Ibuprofen", text: $name)
-                                .textFieldStyle(CleanFieldStyle())
-                        }
+                        StyledField(label: "Medication Name", text: $name, prompt: "e.g. Ibuprofen", isSecure: false, horizontalPadding: 0)
                         
-                        MedicationFieldSection(title: "Dosage") {
-                            DosageInputRow(dosageText: $dosageText, dosageUnit: $dosageUnit,
-                                units: commonUnits)
-                        }
+                        //Dosage
+                        DosageInputRow(dosageText: $dosageText, dosageUnit: $dosageUnit, units: commonUnits)
                         
                         // Type
-                        MedicationFieldSection(title: "Type") {
-                                MedicationTypePicker(selectedType: $type)
-                        }
+                        MedicationFieldSection(title: "Type") { MedicationTypePicker(selectedType: $type)}
                         
                         // Max frequency
                         MedicationToggle(title: "Set Max Frequency", isOn: $hasMaxFrequency)
@@ -65,7 +58,8 @@ struct AddMedicationSheet: View {
                             MaxFrequencyRow(frequencyText: $maxFrequencyText,
                                 frequencyUnit: $maxFrequencyUnit)
                         }
-                        // Link to symptom (only visible in add mode; edit keeps whatever was there)
+                        
+                        // Link to symptom
                         if  !symptoms.isEmpty {
                             MedicationToggle(title: "Link to a Symptom", isOn: $linkToSymptom)
 
@@ -75,16 +69,12 @@ struct AddMedicationSheet: View {
                         }
 
                         // Start date
-                        MedicationFieldSection(title: "Start Date") {
-                            ThemedDatePicker(date: $startDate)
-                        }
+                        MedicationFieldSection(title: "Start Date") { ThemedDatePicker(date: $startDate) }
 
                         // End date
                         MedicationToggle(title: "Set End Date", isOn: $hasEndDate)
 
-                        if hasEndDate {
-                            ThemedDatePicker(date: $endDate)
-                        }
+                        if hasEndDate { ThemedDatePicker(date: $endDate)}
                         
                         Spacer(minLength: 20)
                     }
@@ -92,22 +82,13 @@ struct AddMedicationSheet: View {
                     .padding(.top, 20)
                 }
                 .contentShape(Rectangle())
-                .onTapGesture { hideKeyboard() }
+                .onTapGesture { dismissKeyboard() }
             }
             .navigationTitle("Add Medication")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbar {
-                MedicationFormToolbar(
-                    cancelLabel: "X",
-                    canSave: canSave,
-                    onCancel: { dismiss() },
-                    onSave: { saveDraft() }
-                )
-            }
-            .task {
-                await loadSymptoms()
-            }
+            .toolbar { MedicationFormToolbar( cancelLabel: "X",  canSave: canSave, onCancel: { dismiss() },  onSave: { saveDraft() })}
+            .task { await loadSymptoms() }
         }
     }
     
@@ -123,22 +104,20 @@ struct AddMedicationSheet: View {
         let maxFreq: Int? = hasMaxFrequency ? Int(maxFrequencyText) : nil
         let maxFreqUnit: FrequencyUnit? = hasMaxFrequency ? maxFrequencyUnit : nil
         var symptomId: Int64? = nil
+        
         if linkToSymptom, let symptom = selectedSymptom {
             symptomId = Int64(symptom.id)
         }
-        let draft = NewMedicationDraft(
-            name: name,
-            dosageNumber: dosage,
-            dosageUnit: dosageUnit,
-            type: type,
-            maxFrequency: maxFreq,
-            maxFrequencyUnit: maxFreqUnit,
-            startDate: startDate,
-            endDate: hasEndDate ? endDate : nil,
-            symptomId: symptomId
-        )
+        
+        let draft = NewMedicationDraft(name: name, dosageNumber: dosage, dosageUnit: dosageUnit, type: type, maxFrequency: maxFreq, maxFrequencyUnit: maxFreqUnit, startDate: startDate, endDate: hasEndDate ? endDate : nil, symptomId: symptomId )
         
         onSave(draft)
         dismiss()
     }
+}
+
+
+#Preview("Add Medication Sheet") {
+    AddMedicationSheet { _ in }
+        .environmentObject(ThemeManager())
 }

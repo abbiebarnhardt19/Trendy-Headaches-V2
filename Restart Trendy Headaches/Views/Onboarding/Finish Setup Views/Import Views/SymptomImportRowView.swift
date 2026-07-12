@@ -33,24 +33,10 @@ struct SymptomImportRow: View {
                     Text("Max:")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(AppColors.cream.opacity(0.7))
-                    
-                    TextField("10", text: $scaleMax)
-                        .keyboardType(.numberPad)
-                        .focused(focusBinding)
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(AppColors.cream)
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 6)
+
+                    StyledField(label: nil, text: $scaleMax, prompt: "10", isSecure: false, horizontalPadding: 0, verticalPadding: 5)
                         .frame(width: 52)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.white.opacity(0.12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(AppColors.cream.opacity(0.3), lineWidth: 1)
-                                )
-                        )
+                        .keyboardType(.decimalPad)
                 }
             }
             
@@ -87,6 +73,7 @@ struct SymptomImportRow: View {
                 }
                 .buttonStyle(.plain)
                 
+                
                 // Upload button (only when a file is attached)
                 if let status = status, status.fileURL != nil, canUpload(status: status) {
                     Button(action: onUpload) {
@@ -114,10 +101,7 @@ struct SymptomImportRow: View {
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(Color.white.opacity(0.08))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(AppColors.cream.opacity(0.1), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 14) .stroke(AppColors.cream.opacity(0.1), lineWidth: 1))
         )
     }
     

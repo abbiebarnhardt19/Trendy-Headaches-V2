@@ -32,7 +32,7 @@ struct StyledNavigationButton<Destination: View>: View {
                 .frame(width: 200, height: 48)
                 .background(
                     RoundedRectangle(cornerRadius: 24)
-                        .fill(AppColors.cream)
+                        .fill(AppColors.cream.opacity(0.8))
                 )
         }
         .buttonStyle(.plain) 
@@ -64,6 +64,7 @@ struct StyledActionButton: View {
 // The signature serif headline style used on title screens
 struct AppTitleText: View {
     let text: String
+    var bottomPadding: CGFloat = 22
 
     var body: some View {
         Text(text)
@@ -71,7 +72,7 @@ struct AppTitleText: View {
             .foregroundColor(AppColors.cream)
             .multilineTextAlignment(.center)
             .lineSpacing(6)
-            .padding(.bottom, 32)
+            .padding(.bottom, bottomPadding)
     }
 }
 
@@ -79,30 +80,40 @@ struct AppTitleText: View {
 // Standard body text style for paragraphs and labels
 struct AppBodyText: View {
     let text: String
-
+    var size: CGFloat = 16
+    var weight: Font.Weight = .regular
+    var opacity: Double = 1.0
+    var alignment: TextAlignment = .center
+    var horizontalPadding: CGFloat = 36
+    
     var body: some View {
         Text(text)
-            .font(.system(size: 16, weight: .regular))
-            .foregroundColor(AppColors.cream)
-            .multilineTextAlignment(.center)
+            .font(.system(size: size, weight: weight))
+            .foregroundColor(AppColors.cream.opacity(opacity))
+            .multilineTextAlignment(alignment)
+            .padding(.horizontal, horizontalPadding)
     }
 }
 
 
 // MARK: - Styled Input Field
 struct StyledField: View {
-    let label: String
+    let label: String?
     @Binding var text: String
     let prompt: String
     let isSecure: Bool
-
+    var horizontalPadding: CGFloat = 16
+    var verticalPadding: CGFloat = 14
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(AppColors.cream.opacity(0.85))
-                .padding(.horizontal, 36)
-
+            if let label = label {
+                Text(label)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(AppColors.cream.opacity(0.85))
+                    .padding(.horizontal, horizontalPadding)
+            }
+            
             Group {
                 if isSecure {
                     SecureField(prompt, text: $text)
@@ -113,7 +124,7 @@ struct StyledField: View {
             }
             .foregroundColor(AppColors.cream)
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.vertical, verticalPadding)
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(Color.white.opacity(0.08))
@@ -122,7 +133,7 @@ struct StyledField: View {
                             .stroke(AppColors.cream.opacity(0.25), lineWidth: 1)
                     )
             )
-            .padding(.horizontal, 36)
+            .padding(.horizontal, horizontalPadding)
         }
     }
 }
@@ -154,7 +165,8 @@ struct StyledLoadingButton: View {
             )
         }
         .disabled(isLoading || isDisabled)
-        .buttonStyle(.plain) 
+        .buttonStyle(.plain)
+        .padding(.top, 10)
     }
 }
 
@@ -263,6 +275,131 @@ struct EmptyStateView: View {
                     .padding(.horizontal, 40)
             }
         }
+        .padding(.vertical, 30)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.white.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(AppColors.cream.opacity(0.15), lineWidth: 1)
+                )
+            )
     }
 }
+
+struct AppLinkText: View {
+    let text: String
+    var size: CGFloat = 13
+    var weight: Font.Weight = .medium
+    var opacity: Double = 0.80
+    
+    var body: some View {
+        Text(text)
+            .font(.system(size: size, weight: weight))
+            .foregroundColor(AppColors.cream.opacity(opacity))
+            .underline()
+    }
+}
+
+struct AppNavigationLink<Destination: View>: View {
+    let text: String
+    let destination: Destination
+    var size: CGFloat = 13
+    var weight: Font.Weight = .medium
+    var opacity: Double = 0.80
+    
+    init(
+        text: String,
+        size: CGFloat = 13,
+        weight: Font.Weight = .medium,
+        opacity: Double = 0.80,
+        @ViewBuilder destination: () -> Destination
+    ) {
+        self.text = text
+        self.size = size
+        self.weight = weight
+        self.opacity = opacity
+        self.destination = destination()
+    }
+    
+    var body: some View {
+        NavigationLink(destination: destination) {
+            AppLinkText(text: text, size: size, weight: weight, opacity: opacity)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 10)
+    }
+}
+
+struct AppInfoCard: View {
+    let icon: String
+    let title: String
+    let description: String
+    var iconSize: CGFloat = 18
+    var titleSize: CGFloat = 14
+    var descriptionSize: CGFloat = 13
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: iconSize))
+                    .foregroundColor(AppColors.cream)
+                
+                Text(title)
+                    .font(.system(size: titleSize, weight: .bold))
+                    .foregroundColor(AppColors.cream)
+            }
+            
+            Text(.init(description))
+                .font(.system(size: descriptionSize))
+                .foregroundColor(AppColors.cream.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.white.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(AppColors.cream.opacity(0.15), lineWidth: 1)
+                )
+        )
+    }
+}
+
+struct AppSecondaryActionButton: View {
+    let icon: String
+    let title: String
+    let action: () -> Void
+    var iconSize: CGFloat = 16
+    var titleSize: CGFloat = 15
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: iconSize))
+                Text(title)
+                    .font(.system(size: titleSize, weight: .semibold))
+            }
+            .foregroundColor(AppColors.cream)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(Color.white.opacity(0.06))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(AppColors.cream.opacity(0.15), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+
 
