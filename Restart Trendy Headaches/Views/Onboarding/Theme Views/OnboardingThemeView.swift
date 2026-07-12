@@ -48,11 +48,12 @@ struct OnboardingThemeView: View {
                 
                 AppTitleText(text: "Choose Your\nTheme")
                 
-                AppBodyText(text: "Pick a color you love — you can change it later in settings.")
-                    .font(.system(size: 14))
-                    .opacity(0.8)
-                    .padding(.horizontal, 36)
-                    .padding(.bottom, 8)
+                InstructionalSubtitle(
+                    "Pick a color you love — you can change it later in settings.",
+                    fontSize: 14,
+                    horizontalPadding: 36
+                )
+                .padding(.bottom, 8)
                 
                 // Color swatch grid
                 LazyVGrid(columns: columns, spacing: 20) {

@@ -10,25 +10,7 @@ struct MedicationFormSheet: View {
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
     
-    // MARK: - Mode
-    enum Mode {
-        case add
-        case edit(MedicationRecord)
-        
-        var isEdit: Bool {
-            if case .edit = self { return true }
-            return false
-        }
-        
-        var title: String {
-            switch self {
-            case .add:  return "Add Medication"
-            case .edit: return "Edit Medication"
-            }
-        }
-    }
-    
-    let mode: Mode
+    let mode: MedicationFormMode
     let onSaved: () -> Void
     
     // MARK: - Field State
@@ -84,47 +66,15 @@ struct MedicationFormSheet: View {
                     VStack(alignment: .leading, spacing: 20) {
                         
                         // Name
-                        fieldSection(title: "Medication Name") {
+                        MedicationFieldSection(title: "Medication Name") {
                             TextField("e.g. Ibuprofen", text: $name)
-                                .textFieldStyle(cleanFieldStyle())
+                                .textFieldStyle(CleanFieldStyle())
                         }
                         
                         // Dosage
-                        fieldSection(title: "Dosage") {
+                        MedicationFieldSection(title: "Dosage") {
                             VStack(alignment: .leading, spacing: 10) {
-                                HStack(spacing: 10) {
-                                    TextField("400", text: $dosageText)
-                                        .keyboardType(.decimalPad)
-                                        .textFieldStyle(cleanFieldStyle())
-                                        .frame(maxWidth: 100)
-                                    
-                                    Menu {
-                                        ForEach(commonUnits, id: \.self) { unit in
-                                            Button(unit) { dosageUnit = unit }
-                                                .buttonStyle(.plain)
-                                        }
-                                    } label: {
-                                        HStack {
-                                            Text(dosageUnit)
-                                                .foregroundColor(AppColors.cream)
-                                            Image(systemName: "chevron.down")
-                                                .font(.system(size: 12))
-                                                .foregroundColor(AppColors.cream.opacity(0.7))
-                                        }
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 12)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(Color.white.opacity(0.1))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 10)
-                                                        .stroke(AppColors.cream.opacity(0.25), lineWidth: 1)
-                                                )
-                                        )
-                                    }
-                                    .menuStyle(.button)
-                                    .buttonStyle(.plain)
-                                }
+                                DosageInputRow(dosageText: $dosageText, dosageUnit: $dosageUnit, units: commonUnits)
                                 
                                 // Show info banner only in edit mode when dosage changes
                                 if dosageChanged {
@@ -145,116 +95,40 @@ struct MedicationFormSheet: View {
                         }
                         
                         // Type
-                        fieldSection(title: "Type") {
-                            HStack(spacing: 10) {
-                                ForEach(MedicationType.allCases, id: \.self) { medType in
-                                    Button(action: { type = medType }) {
-                                        Text(medType.displayName)
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(type == medType ? AppColors.darkGreenText : AppColors.cream)
-                                            .padding(.horizontal, 16)
-                                            .padding(.vertical, 10)
-                                            .frame(maxWidth: .infinity)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 10)
-                                                    .fill(type == medType ? AppColors.cream : Color.white.opacity(0.1))
-                                            )
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
+                        MedicationFieldSection(title: "Type") {
+                                MedicationTypePicker(selectedType: $type)
                         }
                         
                         // Max frequency
-                        Toggle(isOn: $hasMaxFrequency) {
-                            Text("Set Max Frequency")
-                                .foregroundColor(AppColors.cream)
-                                .font(.system(size: 14, weight: .medium))
-                        }
-                        .tint(themeManager.currentTheme.waveLight)
-                        
+                        MedicationToggle(title: "Set Max Frequency", isOn: $hasMaxFrequency)
+
                         if hasMaxFrequency {
-                            HStack(spacing: 10) {
-                                TextField("3", text: $maxFrequencyText)
-                                    .keyboardType(.numberPad)
-                                    .textFieldStyle(cleanFieldStyle())
-                                    .frame(maxWidth: 80)
-                                
-                                Picker("Per", selection: $maxFrequencyUnit) {
-                                    ForEach(FrequencyUnit.allCases, id: \.self) { unit in
-                                        Text(unit.displayName).tag(unit)
-                                    }
-                                }
-                                .pickerStyle(.menu)
-                                .tint(AppColors.cream)
-                            }
+                            MaxFrequencyRow(frequencyText: $maxFrequencyText,  frequencyUnit: $maxFrequencyUnit)
                         }
-                        
+
                         // Link to symptom (only visible in add mode; edit keeps whatever was there)
                         if !mode.isEdit && !symptoms.isEmpty {
-                            Toggle(isOn: $linkToSymptom) {
-                                Text("Link to a Symptom")
-                                    .foregroundColor(AppColors.cream)
-                                    .font(.system(size: 14, weight: .medium))
-                            }
-                            .tint(themeManager.currentTheme.waveLight)
-                            
+                            MedicationToggle(title: "Link to a Symptom", isOn: $linkToSymptom)
+
                             if linkToSymptom {
-                                Menu {
-                                    ForEach(symptoms) { symptom in
-                                        Button(symptom.symptom_name) {
-                                            selectedSymptom = symptom
-                                        }
-                                    }
-                                } label: {
-                                    HStack {
-                                        Text(selectedSymptom?.symptom_name ?? "Choose symptom…")
-                                            .foregroundColor(AppColors.cream)
-                                        Spacer()
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(AppColors.cream.opacity(0.7))
-                                    }
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 12)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(Color.white.opacity(0.1))
-                                    )
-                                }
+                                SymptomPickerMenu( symptoms: symptoms, selectedSymptom: $selectedSymptom)
                             }
                         }
-                        
+
                         // Start date
-                        fieldSection(title: "Start Date") {
-                            DatePicker("", selection: $startDate, displayedComponents: .date)
-                                .labelsHidden()
-                                .datePickerStyle(.compact)
-                                .colorScheme(.dark)
-                                .tint(themeManager.currentTheme.waveLight)
+                        MedicationFieldSection(title: "Start Date") {
+                            ThemedDatePicker(date: $startDate)
                         }
-                        
+
                         // End date
-                        Toggle(isOn: $hasEndDate) {
-                            Text("Set End Date")
-                                .foregroundColor(AppColors.cream)
-                                .font(.system(size: 14, weight: .medium))
-                        }
-                        .tint(themeManager.currentTheme.waveLight)
-                        
+                        MedicationToggle(title: "Set End Date", isOn: $hasEndDate)
+
                         if hasEndDate {
-                            DatePicker("", selection: $endDate, displayedComponents: .date)
-                                .labelsHidden()
-                                .datePickerStyle(.compact)
-                                .colorScheme(.dark)
-                                .tint(themeManager.currentTheme.waveLight)
+                            ThemedDatePicker(date: $endDate)
                         }
                         
                         if let errorMessage = errorMessage {
-                            Text(errorMessage)
-                                .font(.system(size: 13))
-                                .foregroundColor(AppColors.errorRed)
-                                .multilineTextAlignment(.leading)
+                            AppErrorText(text: errorMessage)
                         }
                         
                         Spacer(minLength: 20)
@@ -269,22 +143,8 @@ struct MedicationFormSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .foregroundColor(AppColors.cream)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(action: attemptSave) {
-                        HStack(spacing: 6) {
-                            if isSaving {
-                                ProgressView().tint(AppColors.cream)
-                            }
-                            Text(saveButtonText)
-                        }
-                    }
-                    .foregroundColor(canSave ? AppColors.cream : AppColors.cream.opacity(0.4))
-                    .disabled(!canSave || isSaving)
-                }
+                MedicationFormToolbar(cancelLabel: "X", saveLabel: saveButtonText, canSave: canSave,
+                    isSaving: isSaving, onCancel: { dismiss() }, onSave: attemptSave)
             }
             .task {
                 await onAppearSetup()
@@ -295,7 +155,7 @@ struct MedicationFormSheet: View {
                 titleVisibility: .visible
             ) {
                 Button("Start New Medication") {
-                    Task { await performDosageChange() }
+                    Task { await performSave() }
                 }
                 Button("Cancel", role: .cancel) { }
             } message: {
@@ -306,32 +166,26 @@ struct MedicationFormSheet: View {
     
     // MARK: - Setup
     private func onAppearSetup() async {
-        // Load symptoms for the link picker (add mode)
         if !mode.isEdit {
             isLoadingSymptoms = true
             symptoms = await OnboardingFunctions.fetchUserSymptoms()
             isLoadingSymptoms = false
         }
         
-        // Pre-populate fields for edit mode
         if case .edit(let med) = mode {
-            name = med.medication_name
-            dosageText = formatDosage(med.dosage_number)
-            dosageUnit = med.dosage_unit
-            type = MedicationType(rawValue: med.medication_type) ?? .preventative
-            hasMaxFrequency = med.max_frequency != nil
-            maxFrequencyText = med.max_frequency.map(String.init) ?? ""
-            maxFrequencyUnit = FrequencyUnit(rawValue: med.max_frequency_unit ?? "day") ?? .day
-            
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            startDate = formatter.date(from: med.start_date) ?? Date()
-            hasEndDate = med.end_date != nil
-            endDate = med.end_date.flatMap(formatter.date) ?? Date()
-            
-            // Track originals for dosage-change detection
-            originalDosageNumber = med.dosage_number
-            originalDosageUnit = med.dosage_unit
+            let fields = MedicationFunctions.FormFields.from(med)
+            name = fields.name
+            dosageText = fields.dosageText
+            dosageUnit = fields.dosageUnit
+            type = fields.type
+            hasMaxFrequency = fields.hasMaxFrequency
+            maxFrequencyText = fields.maxFrequencyText
+            maxFrequencyUnit = fields.maxFrequencyUnit
+            startDate = fields.startDate
+            hasEndDate = fields.hasEndDate
+            endDate = fields.endDate
+            originalDosageNumber = fields.originalDosageNumber
+            originalDosageUnit = fields.originalDosageUnit
         }
     }
     
@@ -343,69 +197,14 @@ struct MedicationFormSheet: View {
             Task { await performSave() }
         }
     }
-    
     private func performSave() async {
-        guard let dosage = Double(dosageText) else { return }
         isSaving = true
         defer { isSaving = false }
         
-        let maxFreq: Int? = hasMaxFrequency ? Int(maxFrequencyText) : nil
-        let maxFreqUnit: FrequencyUnit? = hasMaxFrequency ? maxFrequencyUnit : nil
-        let symptomId: Int64? = linkToSymptom ? selectedSymptom.map { Int64($0.symptom_id) } : nil
-        
-        switch mode {
-        case .add:
-            let result = await MedicationFunctions.addMedication(
-                name: name,
-                dosageNumber: dosage,
-                dosageUnit: dosageUnit,
-                type: type,
-                maxFrequency: maxFreq,
-                maxFrequencyUnit: maxFreqUnit,
-                startDate: startDate,
-                endDate: hasEndDate ? endDate : nil,
-                symptomId: symptomId
-            )
-            handleResult(result)
-            
-        case .edit(let med):
-            guard let medId = med.medication_id else { return }
-            let result = await MedicationFunctions.updateMedication(
-                id: medId,
-                name: name,
-                type: type,
-                maxFrequency: maxFreq,
-                maxFrequencyUnit: maxFreqUnit,
-                startDate: startDate,
-                endDate: hasEndDate ? endDate : nil,
-                symptomId: med.symptom_id
-            )
-            handleResult(result)
-        }
-    }
-    
-    private func performDosageChange() async {
-        guard case .edit(let med) = mode,
-              let medId = med.medication_id,
-              let newDosage = Double(dosageText) else { return }
-        isSaving = true
-        defer { isSaving = false }
-        
-        let maxFreq: Int? = hasMaxFrequency ? Int(maxFrequencyText) : nil
-        let maxFreqUnit: FrequencyUnit? = hasMaxFrequency ? maxFrequencyUnit : nil
-        
-        let result = await MedicationFunctions.replaceDosage(
-            oldMedicationId: medId,
-            newDosageNumber: newDosage,
-            newDosageUnit: dosageUnit,
-            name: name,
-            type: type,
-            maxFrequency: maxFreq,
-            maxFrequencyUnit: maxFreqUnit,
-            symptomId: med.symptom_id
-        )
+        let result = await MedicationFunctions.save(mode: mode, name: name, dosageText: dosageText, dosageUnit: dosageUnit, type: type, hasMaxFrequency: hasMaxFrequency, maxFrequencyText: maxFrequencyText, maxFrequencyUnit: maxFrequencyUnit, startDate: startDate, hasEndDate: hasEndDate, endDate: endDate, linkToSymptom: linkToSymptom, selectedSymptom: selectedSymptom, dosageChanged: dosageChanged)
         handleResult(result)
     }
+    
     
     private func handleResult(_ result: MedicationFunctions.Result) {
         switch result {
@@ -415,30 +214,5 @@ struct MedicationFormSheet: View {
         case .failure(let msg):
             errorMessage = msg
         }
-    }
-    
-    // MARK: - Helpers
-    @ViewBuilder
-    private func fieldSection<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(AppColors.cream.opacity(0.85))
-            content()
-        }
-    }
-    
-    private func cleanFieldStyle() -> some TextFieldStyle {
-        CleanFieldStyle()
-    }
-    
-    private func formatDosage(_ value: Double) -> String {
-        value.truncatingRemainder(dividingBy: 1) == 0
-            ? String(Int(value))
-            : String(value)
-    }
-    
-    private func hideKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }

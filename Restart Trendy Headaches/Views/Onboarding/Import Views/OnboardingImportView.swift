@@ -97,23 +97,13 @@ struct OnboardingImportView: View {
                         .padding(.horizontal, 32)
                         
                         VStack(spacing: 20) {
-                            Image(systemName: "list.bullet.clipboard")
-                                .font(.system(size: 48, weight: .thin))
-                                .foregroundColor(AppColors.cream.opacity(0.3))
+                            EmptyStateView(
+                                icon: "list.bullet.clipboard",
+                                heading: "No Symptoms Found",
+                                subtitle: "You haven't added any symptoms to track yet. You can skip this and add them later in settings.",
+                                iconSize: 38
+                            )
                             
-                            VStack(spacing: 8) {
-                                Text("No Symptoms Found")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(AppColors.cream)
-                                    .multilineTextAlignment(.center)
-                                
-                                Text("You haven't added any symptoms to track yet. You can skip this and add them later in settings.")
-                                    .font(.system(size: 14))
-                                    .foregroundColor(AppColors.cream.opacity(0.6))
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .lineLimit(nil)
-                            }
                             .padding(.horizontal, 24)
                         }
                         .padding(.vertical, 28)

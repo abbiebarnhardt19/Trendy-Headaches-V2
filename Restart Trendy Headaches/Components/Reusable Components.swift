@@ -170,3 +170,99 @@ struct AppErrorText: View {
     }
 }
 
+// MARK: - Destructive Confirmation Dialog
+
+struct DestructiveConfirmationModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: String
+    let message: String?
+    let confirmLabel: String
+    let onConfirm: () -> Void
+    
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            title,
+            isPresented: $isPresented,
+            titleVisibility: .visible
+        ) {
+            Button(confirmLabel, role: .destructive) {
+                onConfirm()
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            if let message = message {
+                Text(message)
+            }
+        }
+    }
+}
+
+extension View {
+    func destructiveConfirmation(
+        isPresented: Binding<Bool>,
+        title: String,
+        message: String? = nil,
+        confirmLabel: String,
+        onConfirm: @escaping () -> Void
+    ) -> some View {
+        modifier(DestructiveConfirmationModifier(
+            isPresented: isPresented,
+            title: title,
+            message: message,
+            confirmLabel: confirmLabel,
+            onConfirm: onConfirm
+        ))
+    }
+}
+
+struct InstructionalSubtitle: View {
+    let text: String
+    var fontSize: CGFloat = 13
+    var horizontalPadding: CGFloat = 30
+    
+    init(_ text: String, fontSize: CGFloat = 13, horizontalPadding: CGFloat = 30) {
+        self.text = text
+        self.fontSize = fontSize
+        self.horizontalPadding = horizontalPadding
+    }
+    
+    var body: some View {
+        Text(text)
+            .font(.system(size: fontSize))
+            .foregroundColor(AppColors.cream)
+            .opacity(0.8)
+            .padding(.horizontal, horizontalPadding)
+            .multilineTextAlignment(.center)
+    }
+}
+
+struct EmptyStateView: View {
+    var icon: String? = nil
+    let heading: String
+    var subtitle: String? = nil
+    var iconSize: CGFloat = 44
+    
+    var body: some View {
+        VStack(spacing: 12) {
+            if let icon = icon {
+                Image(systemName: icon)
+                    .font(.system(size: iconSize, weight: .light))
+                    .foregroundColor(AppColors.cream.opacity(0.6))
+            }
+            
+            Text(heading)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(AppColors.cream)
+                .multilineTextAlignment(.center)
+            
+            if let subtitle = subtitle {
+                Text(subtitle)
+                    .font(.system(size: 13))
+                    .foregroundColor(AppColors.cream.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
+            }
+        }
+    }
+}
+

@@ -21,11 +21,12 @@ struct ResetPasswordFormView: View {
             
             AppTitleText(text: "Reset\nPassword")
             
-            AppBodyText(text: "Enter the email associated with your account and we'll send you a link to reset your password.")
-                .font(.system(size: 14))
-                .opacity(0.8)
-                .padding(.horizontal, 36)
-                .padding(.bottom, 12)
+            InstructionalSubtitle(
+                "Enter the email associated with your account and we'll send you a link to reset your password.",
+                fontSize: 14,
+                horizontalPadding: 36
+            )
+            .padding(.bottom, 12)
             
             StyledField(label: "Email", text: $email, prompt: "", isSecure: false)
                 .keyboardType(.emailAddress)

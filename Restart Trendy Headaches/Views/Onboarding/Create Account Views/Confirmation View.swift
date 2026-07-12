@@ -24,10 +24,11 @@ struct ConfirmationView: View {
             AppBodyText(text: "We sent a confirmation link to\n\(email)")
                 .padding(.horizontal, 36)
             
-            AppBodyText(text: "Tap the link to confirm your account and finish setup.")
-                .font(.system(size: 14))
-                .opacity(0.7)
-                .padding(.horizontal, 36)
+            InstructionalSubtitle(
+                "Tap the link to confirm your account and finish setup.",
+                fontSize: 14,
+                horizontalPadding: 36
+            )
             
             StyledActionButton(title: "Back to Sign In") {
                 onBackToSignIn()

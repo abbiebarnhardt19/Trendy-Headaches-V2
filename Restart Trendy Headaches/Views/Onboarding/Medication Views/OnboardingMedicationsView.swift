@@ -85,13 +85,11 @@ struct OnboardingMedicationsView: View {
                             // Medication list
                             if medications.isEmpty {
                                 VStack(spacing: 12) {
-                                    Image(systemName: "pills")
-                                        .font(.system(size: 40, weight: .thin))
-                                        .foregroundColor(AppColors.cream.opacity(0.3))
-                                    
-                                    Text("No medications added yet")
-                                        .font(.system(size: 14))
-                                        .foregroundColor(AppColors.cream.opacity(0.6))
+                                    EmptyStateView(
+                                        icon: "pills",
+                                        heading: "No medications added yet",
+                                        iconSize: 40
+                                    )
                                 }
 
                                 .padding(.vertical, 30)

@@ -41,3 +41,13 @@ struct WaveFunctions {
         return path
     }
 }
+
+// In a shared file like ViewExtensions.swift or MedicationComponents.swift
+extension View {
+    func dismissKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil, from: nil, for: nil
+        )
+    }
+}

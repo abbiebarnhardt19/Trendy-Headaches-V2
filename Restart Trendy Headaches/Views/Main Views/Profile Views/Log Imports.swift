@@ -25,25 +25,13 @@ struct LogImportSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.currentTheme.background.ignoresSafeArea()
-                
-                SmoothWave(amplitude: 0.035, baseline: 0.13, phase: 0.4, isTop: true)
-                    .fill(themeManager.currentTheme.waveDark.opacity(0.75))
-                    .ignoresSafeArea()
-                
-                SmoothWave(amplitude: 0.04, baseline: 0.08, phase: 0.9, isTop: true)
-                    .fill(themeManager.currentTheme.waveLight.opacity(0.85))
-                    .ignoresSafeArea()
+                ProfileImportBackground()
                 
                 VStack(spacing: 16) {
                     AppTitleText(text: "Import Logs")
                         .padding(.top, 20)
                     
-                    AppBodyText(text: "Upload a CSV, TSV, JSON, or TXT file for any of your tracked symptoms. Duplicates will be automatically skipped.")
-                        .font(.system(size: 13))
-                        .opacity(0.8)
-                        .padding(.horizontal, 30)
-                        .multilineTextAlignment(.center)
+                    InstructionalSubtitle("Upload a CSV, TSV, JSON, or TXT file for any of your tracked symptoms. Duplicates will be automatically skipped.")
                     
                     if isLoadingSymptoms {
                         Spacer()
@@ -52,20 +40,13 @@ struct LogImportSheet: View {
                         Spacer()
                     } else if symptoms.isEmpty {
                         Spacer()
-                        VStack(spacing: 12) {
-                            Image(systemName: "waveform.path.ecg")
-                                .font(.system(size: 44, weight: .light))
-                                .foregroundColor(AppColors.cream.opacity(0.6))
-                            Text("No symptoms yet")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(AppColors.cream)
-                            Text("Add a symptom first, then come back to import logs.")
-                                .font(.system(size: 13))
-                                .foregroundColor(AppColors.cream.opacity(0.7))
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 40)
-                        }
+                        EmptyStateView(
+                            icon: "waveform.path.ecg",
+                            heading: "No symptoms yet",
+                            subtitle: "Add a symptom first, then come back to import logs."
+                        )
                         Spacer()
+
                     } else {
                         ScrollView {
                             VStack(spacing: 14) {

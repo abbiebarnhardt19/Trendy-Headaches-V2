@@ -293,4 +293,114 @@ struct MedicationFunctions {
         
         return addResult
     }
+    
+    static func save(
+            mode: MedicationFormMode,
+            name: String,
+            dosageText: String,
+            dosageUnit: String,
+            type: MedicationType,
+            hasMaxFrequency: Bool,
+            maxFrequencyText: String,
+            maxFrequencyUnit: FrequencyUnit,
+            startDate: Date,
+            hasEndDate: Bool,
+            endDate: Date,
+            linkToSymptom: Bool,
+            selectedSymptom: SymptomRecord?,
+            dosageChanged: Bool
+        ) async -> Result {
+            guard let dosage = Double(dosageText) else {
+                return .failure("Invalid dosage")
+            }
+            
+            let maxFreq: Int? = hasMaxFrequency ? Int(maxFrequencyText) : nil
+            let maxFreqUnit: FrequencyUnit? = hasMaxFrequency ? maxFrequencyUnit : nil
+            
+            switch mode {
+            case .add:
+                let symptomId: Int64? = linkToSymptom ? selectedSymptom.map { Int64($0.symptom_id) } : nil
+                return await addMedication(
+                    name: name,
+                    dosageNumber: dosage,
+                    dosageUnit: dosageUnit,
+                    type: type,
+                    maxFrequency: maxFreq,
+                    maxFrequencyUnit: maxFreqUnit,
+                    startDate: startDate,
+                    endDate: hasEndDate ? endDate : nil,
+                    symptomId: symptomId
+                )
+                
+            case .edit(let med):
+                guard let medId = med.medication_id else {
+                    return .failure("Missing medication ID")
+                }
+                
+                if dosageChanged {
+                    return await replaceDosage(
+                        oldMedicationId: medId,
+                        newDosageNumber: dosage,
+                        newDosageUnit: dosageUnit,
+                        name: name,
+                        type: type,
+                        maxFrequency: maxFreq,
+                        maxFrequencyUnit: maxFreqUnit,
+                        symptomId: med.symptom_id
+                    )
+                } else {
+                    return await updateMedication(
+                        id: medId,
+                        name: name,
+                        type: type,
+                        maxFrequency: maxFreq,
+                        maxFrequencyUnit: maxFreqUnit,
+                        startDate: startDate,
+                        endDate: hasEndDate ? endDate : nil,
+                        symptomId: med.symptom_id
+                    )
+                }
+            }
+        }
+    
+    struct FormFields {
+            let name: String
+            let dosageText: String
+            let dosageUnit: String
+            let type: MedicationType
+            let hasMaxFrequency: Bool
+            let maxFrequencyText: String
+            let maxFrequencyUnit: FrequencyUnit
+            let startDate: Date
+            let hasEndDate: Bool
+            let endDate: Date
+            let originalDosageNumber: Double
+            let originalDosageUnit: String
+            
+            static func from(_ med: MedicationRecord) -> FormFields {
+                let formatter = DateFormatter()
+                formatter.dateFormat = "yyyy-MM-dd"
+                
+                return FormFields(
+                    name: med.medication_name,
+                    dosageText: formatDosage(med.dosage_number),
+                    dosageUnit: med.dosage_unit,
+                    type: MedicationType(rawValue: med.medication_type) ?? .preventative,
+                    hasMaxFrequency: med.max_frequency != nil,
+                    maxFrequencyText: med.max_frequency.map(String.init) ?? "",
+                    maxFrequencyUnit: FrequencyUnit(rawValue: med.max_frequency_unit ?? "day") ?? .day,
+                    startDate: formatter.date(from: med.start_date) ?? Date(),
+                    hasEndDate: med.end_date != nil,
+                    endDate: med.end_date.flatMap(formatter.date) ?? Date(),
+                    originalDosageNumber: med.dosage_number,
+                    originalDosageUnit: med.dosage_unit
+                )
+            }
+        }
+        
+        static func formatDosage(_ value: Double) -> String {
+            value.truncatingRemainder(dividingBy: 1) == 0
+                ? String(Int(value))
+                : String(value)
+        }
 }

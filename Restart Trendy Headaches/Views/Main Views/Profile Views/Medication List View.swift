@@ -40,14 +40,11 @@ struct MedicationsListSheet: View {
                     ScrollView {
                         VStack(spacing: 10) {
                             if medications.isEmpty && !isLoading {
-                                VStack(spacing: 8) {
-                                    Image(systemName: "pills")
-                                        .font(.system(size: 36, weight: .light))
-                                        .foregroundColor(AppColors.cream.opacity(0.6))
-                                    Text("No medications yet")
-                                        .font(.system(size: 15))
-                                        .foregroundColor(AppColors.cream.opacity(0.75))
-                                }
+                                EmptyStateView(
+                                    icon: "pills",
+                                    heading: "No medications yet",
+                                    iconSize: 36
+                                )
                                 .padding(.top, 40)
                             } else {
                                 ForEach(medications) { med in
