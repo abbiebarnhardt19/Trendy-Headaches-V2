@@ -95,3 +95,17 @@ struct SymptomRecord: Decodable, Identifiable {
     let symptom_name: String
     var id: Int { symptom_id }
 }
+
+
+// MARK: - Draft (used to pass data from Add Sheet back to parent)
+struct NewMedicationDraft {
+    let name: String
+    let dosageNumber: Double
+    let dosageUnit: String
+    let type: MedicationType
+    let maxFrequency: Int?
+    let maxFrequencyUnit: FrequencyUnit?
+    let startDate: Date
+    let endDate: Date?
+    let symptomId: Int64?
+}

@@ -4,8 +4,8 @@
 //
 //  Created by Abigail Barnhardt on 7/11/26.
 //
-
 import SwiftUI
+
 struct MedicationFormSheet: View {
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
@@ -60,68 +60,65 @@ struct MedicationFormSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                // Mirroring the background from the draft
                 themeManager.currentTheme.background.ignoresSafeArea()
                 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 20) { // Match draft spacing
                         
-                        // Name
-                        MedicationFieldSection(title: "Medication Name") {
-                            StyledField(label:"Medication Name", text: $name, prompt:"e.g. Ibuprofen", isSecure: false)
-                        }
+                        // 1. Name - Added horizontalPadding: 0 to mirror draft
+                        StyledField(
+                            label: "Medication Name",
+                            text: $name,
+                            prompt: "e.g. Ibuprofen",
+                            isSecure: false,
+                            horizontalPadding: 0
+                        )
                         
-                        // Dosage
-                        MedicationFieldSection(title: "Dosage") {
-                            VStack(alignment: .leading, spacing: 10) {
-                                DosageInputRow(dosageText: $dosageText, dosageUnit: $dosageUnit, units: commonUnits)
-                                
-                                // Show info banner only in edit mode when dosage changes
-                                if dosageChanged {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "info.circle.fill")
-                                            .font(.system(size: 12))
-                                        Text("Changing dosage will end the current med and start a new one dated today.")
-                                            .font(.system(size: 12))
-                                    }
-                                    .foregroundColor(AppColors.cream.opacity(0.9))
-                                    .padding(10)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .fill(themeManager.currentTheme.waveDark.opacity(0.5))
-                                    )
+                        // 2. Dosage
+                        VStack(alignment: .leading, spacing: 10) {
+                            DosageInputRow(dosageText: $dosageText, dosageUnit: $dosageUnit, units: commonUnits)
+                            
+                            // Dosage change info banner (Specific to Editor)
+                            if dosageChanged {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "info.circle.fill")
+                                        .font(.system(size: 12))
+                                    Text("Changing dosage will end the current med and start a new one dated today.")
+                                        .font(.system(size: 12))
                                 }
+                                .foregroundColor(AppColors.cream.opacity(0.9))
+                                .padding(10)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(themeManager.currentTheme.waveDark.opacity(0.5)))
                             }
                         }
                         
-                        // Type
+                        // 3. Type
                         MedicationFieldSection(title: "Type") {
-                                MedicationTypePicker(selectedType: $type)
+                            MedicationTypePicker(selectedType: $type)
                         }
                         
-                        // Max frequency
+                        // 4. Max frequency
                         MedicationToggle(title: "Set Max Frequency", isOn: $hasMaxFrequency)
-
                         if hasMaxFrequency {
-                            MaxFrequencyRow(frequencyText: $maxFrequencyText,  frequencyUnit: $maxFrequencyUnit)
+                            MaxFrequencyRow(frequencyText: $maxFrequencyText, frequencyUnit: $maxFrequencyUnit)
                         }
 
-                        // Link to symptom (only visible in add mode; edit keeps whatever was there)
-                        if !mode.isEdit && !symptoms.isEmpty {
+                        // 5. Link to symptom (Mirroring draft logic)
+                        if !symptoms.isEmpty {
                             MedicationToggle(title: "Link to a Symptom", isOn: $linkToSymptom)
-
                             if linkToSymptom {
-                                SymptomPickerMenu( symptoms: symptoms, selectedSymptom: $selectedSymptom)
+                                SymptomPickerMenu(symptoms: symptoms, selectedSymptom: $selectedSymptom)
                             }
                         }
 
-                        // Start date
+                        // 6. Start date
                         MedicationFieldSection(title: "Start Date") {
                             ThemedDatePicker(date: $startDate)
                         }
 
-                        // End date
+                        // 7. End date
                         MedicationToggle(title: "Set End Date", isOn: $hasEndDate)
-
                         if hasEndDate {
                             ThemedDatePicker(date: $endDate)
                         }
@@ -142,8 +139,15 @@ struct MedicationFormSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                MedicationFormToolbar(cancelLabel: "X", saveLabel: saveButtonText, canSave: canSave,
-                    isSaving: isSaving, onCancel: { dismiss() }, onSave: attemptSave)
+                // Mirroring the "X" cancel label from the draft
+                MedicationFormToolbar(
+                    cancelLabel: "X",
+                    saveLabel: saveButtonText,
+                    canSave: canSave,
+                    isSaving: isSaving,
+                    onCancel: { dismiss() },
+                    onSave: attemptSave
+                )
             }
             .task {
                 await onAppearSetup()
@@ -163,13 +167,11 @@ struct MedicationFormSheet: View {
         }
     }
     
-    // MARK: - Setup
+    // MARK: - Setup & Save Logic (Preserved from original Editor)
     private func onAppearSetup() async {
-        if !mode.isEdit {
-            isLoadingSymptoms = true
-            symptoms = await OnboardingFunctions.fetchUserSymptoms()
-            isLoadingSymptoms = false
-        }
+        isLoadingSymptoms = true
+        symptoms = await OnboardingFunctions.fetchUserSymptoms()
+        isLoadingSymptoms = false
         
         if case .edit(let med) = mode {
             let fields = MedicationFunctions.FormFields.from(med)
@@ -185,10 +187,16 @@ struct MedicationFormSheet: View {
             endDate = fields.endDate
             originalDosageNumber = fields.originalDosageNumber
             originalDosageUnit = fields.originalDosageUnit
+            
+            // If it was already linked to a symptom, show the toggle
+            if let symptomId = med.symptom_id {
+                linkToSymptom = true
+                // Find matching symptom after symptoms load
+                selectedSymptom = symptoms.first(where: { Int64($0.id) == symptomId })
+            }
         }
     }
     
-    // MARK: - Save Logic
     private func attemptSave() {
         if dosageChanged {
             showDosageChangeConfirm = true
@@ -196,16 +204,28 @@ struct MedicationFormSheet: View {
             Task { await performSave() }
         }
     }
+
     private func performSave() async {
         isSaving = true
         defer { isSaving = false }
         
-        let result = await MedicationFunctions.save(mode: mode, name: name, dosageText: dosageText, dosageUnit: dosageUnit, type: type, hasMaxFrequency: hasMaxFrequency, maxFrequencyText: maxFrequencyText, maxFrequencyUnit: maxFrequencyUnit, startDate: startDate, hasEndDate: hasEndDate, endDate: endDate, linkToSymptom: linkToSymptom, selectedSymptom: selectedSymptom, dosageChanged: dosageChanged)
-        handleResult(result)
-    }
-    
-    
-    private func handleResult(_ result: MedicationFunctions.Result) {
+        let result = await MedicationFunctions.save(
+            mode: mode,
+            name: name,
+            dosageText: dosageText,
+            dosageUnit: dosageUnit,
+            type: type,
+            hasMaxFrequency: hasMaxFrequency,
+            maxFrequencyText: maxFrequencyText,
+            maxFrequencyUnit: maxFrequencyUnit,
+            startDate: startDate,
+            hasEndDate: hasEndDate,
+            endDate: endDate,
+            linkToSymptom: linkToSymptom,
+            selectedSymptom: selectedSymptom,
+            dosageChanged: dosageChanged
+        )
+        
         switch result {
         case .success:
             onSaved()

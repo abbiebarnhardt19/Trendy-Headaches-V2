@@ -1,19 +1,11 @@
-//
-//  MedicationEditorSheet.swift
-//  Restart Trendy Headaches
-//
-//  Created by Abigail Barnhardt on 7/11/26.
-//
-//  Unified sheet for both adding and editing medications.
-//  Handles the "dosage change = new medication record" pattern automatically.
-//
-
-
 import SwiftUI
 
 struct MedicationsListSheet: View {
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
+    
+    // Preview injection
+    var previewMedications: [MedicationRecord]? = nil
     
     @State private var medications: [MedicationRecord] = []
     @State private var isLoading: Bool = true
@@ -28,49 +20,65 @@ struct MedicationsListSheet: View {
         NavigationStack {
             ZStack {
                 MedicationListViewBackground()
-                VStack(spacing: 16) {
-                    AppTitleText(text: "Medications")
-                        .padding(.top, 20)
+                
+                VStack(spacing: 0) {
+                    Spacer().frame(height: 70)
                     
-                    ScrollView {
-                        VStack(spacing: 10) {
-                            if medications.isEmpty && !isLoading {
-                                EmptyStateView(
-                                    icon: "pills",
-                                    heading: "No medications yet",
-                                    iconSize: 36
-                                )
-                                .padding(.top, 40)
-                            } else {
-                                ForEach(medications) { med in
-                                    Button(action: { editingMedication = med }) {
-                                        MedicationRow(medication: med) {
-                                            medToDelete = med
+                    if isLoading {
+                        
+                        Spacer()
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: AppColors.cream))
+                        Spacer()
+                        
+                    } else {
+                        ScrollView {
+                            VStack(spacing: 16) {
+                                AppTitleText(text: "Medications", bottomPadding:0)
+
+                                AppInfoCard( icon: "pills.fill", title: "Manage Your Meds",  description: "**Tap** any medication to edit it, or use the button below to add a new one. Use the delete button to stop tracking.")
+                                
+                                // 4. Medication List / Empty State
+                                if medications.isEmpty {
+                                    EmptyStateView(
+                                        icon: "pills",
+                                        heading: "No medications added yet",
+                                        iconSize: 40
+                                    )
+                                } else {
+                                    
+                        
+                                    ForEach(medications) { med in
+                                        Button(action: { editingMedication = med }) {
+                                            MedicationRow(medication: med) {
+                                                medToDelete = med
+                                            }
                                         }
+                                        .buttonStyle(.plain)
                                     }
-                                    .buttonStyle(.plain)
+                                }
+                                
+                                // 5. Use Secondary Action Button inside the list to match Onboarding
+                                AppSecondaryActionButton(
+                                    icon: "plus.circle.fill",
+                                    title: "Add Medication",
+                                    action: { showingAddSheet = true }
+                                )
+                                
+                                if let errorMessage = errorMessage {
+                                    AppErrorText(text: errorMessage)
                                 }
                             }
+                            .padding(.horizontal, 32) // 6. Match Onboarding Padding
+                            .padding(.bottom, 40)
                         }
-                        .padding(.horizontal, 24)
                     }
-                    
-                    if let errorMessage = errorMessage {
-                        Text(errorMessage)
-                            .font(.system(size: 13))
-                            .foregroundColor(AppColors.errorRed)
-                            .padding(.horizontal, 24)
-                    }
-                    
-                    StyledActionButton(title: "Add Medication") {
-                        showingAddSheet = true
-                    }
-                    .padding(.bottom, 20)
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundColor(AppColors.cream)
                 }
             }
@@ -115,6 +123,13 @@ struct MedicationsListSheet: View {
     // MARK: - Data
     private func loadMedications() async {
         isLoading = true
+        
+        if let previewMeds = previewMedications {
+            medications = previewMeds
+            isLoading = false
+            return
+        }
+        
         medications = await MedicationFunctions.fetchMedications()
         isLoading = false
     }
@@ -133,4 +148,13 @@ struct MedicationsListSheet: View {
     }
 }
 
+// MARK: - Previews
+#Preview("With Medications") {
+    MedicationsListSheet(previewMedications: [ MedicationRecord(medication_id: 1, user_id: nil, medication_name: "Ibuprofen", dosage_number: 400,  dosage_unit: "mg",  medication_type: "emergency",  max_frequency: 3, max_frequency_unit: "day", start_date: "2026-01-01", end_date: nil, symptom_id: nil ) ])
+    .environmentObject(ThemeManager())
+}
 
+#Preview("Empty State") {
+    MedicationsListSheet(previewMedications: [])
+        .environmentObject(ThemeManager())
+}

@@ -43,7 +43,7 @@ struct OnboardingMedicationsView: View {
                     ScrollView {
                         VStack(spacing: 16) {
                             // Info banner
-                            AppInfoCard(icon: "pills.fill",  title: "Track Your Meds", description: "Add medications you take regularly (**preventative**) or as-needed (**emergency**). Setting a max frequency helps us alert you to overuse." )
+                            AppInfoCard(icon: "pills.fill",  title: "Track Your Meds", description: "Add medications or supplements you take regularly (**preventative**) or as-needed (**emergency**). Setting a max frequency helps us alert you to overuse." )
                             
                             // Medication list
                             if medications.isEmpty {
@@ -129,18 +129,7 @@ struct OnboardingMedicationsView: View {
     }
 }
 
-// MARK: - Draft (used to pass data from Add Sheet back to parent)
-struct NewMedicationDraft {
-    let name: String
-    let dosageNumber: Double
-    let dosageUnit: String
-    let type: MedicationType
-    let maxFrequency: Int?
-    let maxFrequencyUnit: FrequencyUnit?
-    let startDate: Date
-    let endDate: Date?
-    let symptomId: Int64?   
-}
+
 
 // MARK: - Previews
 #Preview("With Medications") {
